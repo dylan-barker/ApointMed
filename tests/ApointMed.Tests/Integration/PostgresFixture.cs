@@ -1,0 +1,45 @@
+using Npgsql;
+using Testcontainers.PostgreSql;
+using Xunit;
+
+namespace ApointMed.Tests.Integration;
+
+public sealed class PostgresFixture : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18")
+        .WithDatabase("apointmed_tests")
+        .WithUsername("apointmed")
+        .WithPassword("apointmed_tests")
+        .Build();
+
+    public string ConnectionString => _container.GetConnectionString();
+
+    public Task InitializeAsync() => _container.StartAsync();
+
+    public async Task DisposeAsync() => await _container.DisposeAsync();
+
+    public async Task<string> CreateDatabaseAsync(string prefix)
+    {
+        var databaseName = $"{prefix}_{Guid.NewGuid():N}".ToLowerInvariant();
+
+        await using (var connection = new NpgsqlConnection(ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var command = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", connection);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        var builder = new NpgsqlConnectionStringBuilder(ConnectionString)
+        {
+            Database = databaseName,
+        };
+
+        return builder.ConnectionString;
+    }
+}
+
+[CollectionDefinition(PostgresCollection.Name)]
+public sealed class PostgresCollection : ICollectionFixture<PostgresFixture>
+{
+    public const string Name = "Postgres";
+}

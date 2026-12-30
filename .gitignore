@@ -1,0 +1,49 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.local.json
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+*.nupkg
+project.lock.json
+artifacts/
+
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.pub-cache/
+.pub/
+coverage/
+
+# Flutter generated platform files
+frontend/apointmed_flutter/android/.gradle/
+frontend/apointmed_flutter/android/local.properties
+frontend/apointmed_flutter/android/key.properties
+frontend/apointmed_flutter/android/**/GeneratedPluginRegistrant.java
+frontend/apointmed_flutter/ios/Pods/
+frontend/apointmed_flutter/ios/.symlinks/
+frontend/apointmed_flutter/ios/Flutter/ephemeral/
+frontend/apointmed_flutter/ios/Flutter/Generated.xcconfig
+frontend/apointmed_flutter/ios/Flutter/flutter_export_environment.sh
+frontend/apointmed_flutter/web/.dart_tool/
+*.jks
+*.keystore
+
+# OS
+.DS_Store
+Thumbs.db
