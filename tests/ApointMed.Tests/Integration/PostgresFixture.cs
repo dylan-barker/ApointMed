@@ -32,6 +32,9 @@ public sealed class PostgresFixture : IAsyncLifetime
         var builder = new NpgsqlConnectionStringBuilder(ConnectionString)
         {
             Database = databaseName,
+            Pooling = false,
+            Timeout = 60,
+            CommandTimeout = 120,
         };
 
         return builder.ConnectionString;

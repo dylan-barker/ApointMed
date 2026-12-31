@@ -133,6 +133,20 @@ internal static class TestData
         return booking;
     }
 
+    public static async Task<Guid> CreateCustomerAsync(AppDbContext db, string prefix)
+    {
+        var suffix = Guid.NewGuid().ToString("N");
+        var user = CreateUser(
+            $"{prefix}-{suffix}@test.local",
+            "Extra",
+            "Customer");
+        var customer = new Customer { UserId = user.Id, User = user };
+        db.Users.Add(user);
+        db.Customers.Add(customer);
+        await db.SaveChangesAsync();
+        return customer.Id;
+    }
+
     private static ApplicationUser CreateUser(string email, string firstName, string lastName) => new()
     {
         Id = Guid.NewGuid(),

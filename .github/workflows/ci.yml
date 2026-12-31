@@ -31,6 +31,14 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release
 
+      - name: Repeat booking concurrency tests
+        run: |
+          for attempt in 1 2 3 4 5; do
+            dotnet test --no-build --configuration Release \
+              --filter "FullyQualifiedName~BookingConcurrencyTests" \
+              --logger "console;verbosity=minimal"
+          done
+
   frontend:
     name: Frontend
     runs-on: ubuntu-latest

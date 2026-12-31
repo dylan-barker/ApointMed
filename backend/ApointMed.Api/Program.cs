@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using ApointMed.Api.Common.Authorization;
 using ApointMed.Api.Common.Configuration;
@@ -14,6 +15,35 @@ using ApointMed.Api.Features.Authentication.Logout;
 using ApointMed.Api.Features.Authentication.RefreshToken;
 using ApointMed.Api.Features.Authentication.Register;
 using ApointMed.Api.Features.Authentication.ResetPassword;
+using ApointMed.Api.Features.Availability.BlockedPeriods.CreateBlockedPeriod;
+using ApointMed.Api.Features.Availability.BlockedPeriods.DeactivateBlockedPeriod;
+using ApointMed.Api.Features.Availability.BlockedPeriods.ListBlockedPeriods;
+using ApointMed.Api.Features.Availability.BlockedPeriods.UpdateBlockedPeriod;
+using ApointMed.Api.Features.Availability.GetAvailableDates;
+using ApointMed.Api.Features.Availability.GetAvailableSlots;
+using ApointMed.Api.Features.Availability.Holidays.CreateHoliday;
+using ApointMed.Api.Features.Availability.Holidays.DeactivateHoliday;
+using ApointMed.Api.Features.Availability.Holidays.ListHolidays;
+using ApointMed.Api.Features.Availability.Holidays.UpdateHoliday;
+using ApointMed.Api.Features.Availability.ScheduleExceptions.CreateScheduleException;
+using ApointMed.Api.Features.Availability.ScheduleExceptions.DeleteScheduleException;
+using ApointMed.Api.Features.Availability.ScheduleExceptions.ListScheduleExceptions;
+using ApointMed.Api.Features.Availability.ScheduleExceptions.UpdateScheduleException;
+using ApointMed.Api.Features.Availability.Shared;
+using ApointMed.Api.Features.Availability.WorkingHours.CreateWorkingHours;
+using ApointMed.Api.Features.Availability.WorkingHours.DeactivateWorkingHours;
+using ApointMed.Api.Features.Availability.WorkingHours.ListWorkingHours;
+using ApointMed.Api.Features.Availability.WorkingHours.UpdateWorkingHours;
+using ApointMed.Api.Features.Bookings.CancelBooking;
+using ApointMed.Api.Features.Bookings.CompleteBooking;
+using ApointMed.Api.Features.Bookings.ConfirmBooking;
+using ApointMed.Api.Features.Bookings.CreateBooking;
+using ApointMed.Api.Features.Bookings.ExpirePendingBookings;
+using ApointMed.Api.Features.Bookings.GetBookingById;
+using ApointMed.Api.Features.Bookings.GetBookings;
+using ApointMed.Api.Features.Bookings.MarkNoShow;
+using ApointMed.Api.Features.Bookings.Shared;
+using ApointMed.Api.Features.Bookings.UpdateBooking;
 using ApointMed.Api.Features.Customers.CreateCustomer;
 using ApointMed.Api.Features.Customers.GetCustomer;
 using ApointMed.Api.Features.Customers.GetMyCustomerProfile;
@@ -45,6 +75,8 @@ using ApointMed.Api.Features.Services.Shared;
 using ApointMed.Api.Features.Services.UpdateService;
 using ApointMed.Api.Infrastructure.Auditing;
 using ApointMed.Api.Infrastructure.Authentication;
+using ApointMed.Api.Infrastructure.Availability;
+using ApointMed.Api.Infrastructure.Bookings;
 using ApointMed.Api.Infrastructure.Notifications;
 using ApointMed.Api.Infrastructure.Persistence;
 using ApointMed.Api.Infrastructure.Persistence.Seed;
@@ -69,6 +101,8 @@ builder.Services.Configure<AuthRateLimitingOptions>(
 builder.Services.Configure<PrivacyOptions>(builder.Configuration.GetSection(PrivacyOptions.SectionName));
 
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
@@ -76,6 +110,11 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Sc
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddAuthenticationServices(builder.Configuration);
 builder.Services.AddNotifications(builder.Configuration);
+builder.Services.AddAvailability();
+builder.Services.AddScoped<BookingTransactionRunner>();
+builder.Services.AddScoped<BookingLocks>();
+builder.Services.AddScoped<IBookingReservationService, BookingReservationService>();
+builder.Services.AddScoped<IBookingExpiryService, BookingExpiryService>();
 builder.Services.Configure<InitialAdminOptions>(
     builder.Configuration.GetSection(InitialAdminOptions.SectionName));
 
@@ -112,6 +151,36 @@ builder.Services.AddScoped<IRequestHandler<CreateResourceRequest, Result<Resourc
 builder.Services.AddScoped<IRequestHandler<UpdateResourceRequest, Result<ResourceResponse>>, UpdateResourceHandler>();
 builder.Services.AddScoped<IRequestHandler<GetResourceRequest, Result<ResourceResponse>>, GetResourceHandler>();
 builder.Services.AddScoped<IRequestHandler<SearchResourcesRequest, Result<PagedResult<ResourceSummaryResponse>>>, SearchResourcesHandler>();
+builder.Services.AddScoped<IRequestHandler<GetAvailableSlotsRequest, Result<AvailableSlotsResponse>>, GetAvailableSlotsHandler>();
+builder.Services.AddScoped<IRequestHandler<GetAvailableDatesRequest, Result<AvailableDatesResponse>>, GetAvailableDatesHandler>();
+builder.Services.AddScoped<IRequestHandler<ListWorkingHoursRequest, Result<IReadOnlyList<WorkingHoursResponse>>>, ListWorkingHoursHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateWorkingHoursRequest, Result<WorkingHoursResponse>>, CreateWorkingHoursHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateWorkingHoursRequest, Result<WorkingHoursResponse>>, UpdateWorkingHoursHandler>();
+builder.Services.AddScoped<IRequestHandler<DeactivateWorkingHoursRequest, Result>, DeactivateWorkingHoursHandler>();
+builder.Services.AddScoped<IRequestHandler<ListHolidaysRequest, Result<IReadOnlyList<HolidayResponse>>>, ListHolidaysHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateHolidayRequest, Result<HolidayResponse>>, CreateHolidayHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateHolidayRequest, Result<HolidayResponse>>, UpdateHolidayHandler>();
+builder.Services.AddScoped<IRequestHandler<DeactivateHolidayRequest, Result>, DeactivateHolidayHandler>();
+builder.Services.AddScoped<IRequestHandler<ListScheduleExceptionsRequest, Result<IReadOnlyList<ScheduleExceptionResponse>>>, ListScheduleExceptionsHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateScheduleExceptionRequest, Result<ScheduleExceptionResponse>>, CreateScheduleExceptionHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateScheduleExceptionRequest, Result<ScheduleExceptionResponse>>, UpdateScheduleExceptionHandler>();
+builder.Services.AddScoped<IRequestHandler<DeleteScheduleExceptionRequest, Result>, DeleteScheduleExceptionHandler>();
+builder.Services.AddScoped<IRequestHandler<ListBlockedPeriodsRequest, Result<IReadOnlyList<BlockedPeriodResponse>>>, ListBlockedPeriodsHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateBlockedPeriodRequest, Result<BlockedPeriodResponse>>, CreateBlockedPeriodHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateBlockedPeriodRequest, Result<BlockedPeriodResponse>>, UpdateBlockedPeriodHandler>();
+builder.Services.AddScoped<IRequestHandler<DeactivateBlockedPeriodRequest, Result>, DeactivateBlockedPeriodHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateBookingRequest, Result<BookingResponse>>, CreateBookingHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateBookingRequest, Result<BookingResponse>>, UpdateBookingHandler>();
+builder.Services.AddScoped<IRequestHandler<CancelBookingRequest, Result<BookingResponse>>, CancelBookingHandler>();
+builder.Services.AddScoped<IRequestHandler<ConfirmBookingRequest, Result<BookingResponse>>, ConfirmBookingHandler>();
+builder.Services.AddScoped<IRequestHandler<CompleteBookingRequest, Result<BookingResponse>>, CompleteBookingHandler>();
+builder.Services.AddScoped<IRequestHandler<MarkNoShowRequest, Result<BookingResponse>>, MarkNoShowHandler>();
+builder.Services.AddScoped<IRequestHandler<GetBookingByIdRequest, Result<BookingResponse>>, GetBookingByIdHandler>();
+builder.Services.AddScoped<IRequestHandler<GetBookingsRequest, Result<PagedResult<BookingResponse>>>, GetBookingsHandler>();
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<ExpirePendingBookingsWorker>();
+}
 
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 {

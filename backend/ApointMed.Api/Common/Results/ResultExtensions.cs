@@ -37,7 +37,8 @@ public static class ResultExtensions
             error.Code,
             ReasonPhrases.GetReasonPhrase(statusCode),
             detail,
-            errors: error.Errors);
+            errors: error.Errors,
+            extensions: error.Extensions);
 
         return HttpResults.Problem(problemDetails);
     }

@@ -1,0 +1,120 @@
+using ApointMed.Api.Common.Authorization;
+using ApointMed.Api.Common.Handlers;
+using ApointMed.Api.Common.Results;
+using ApointMed.Api.Domain.Entities;
+using ApointMed.Api.Domain.Enums;
+using ApointMed.Api.Features.Bookings.Shared;
+using ApointMed.Api.Infrastructure.Auditing;
+using ApointMed.Api.Infrastructure.Bookings;
+using ApointMed.Api.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace ApointMed.Api.Features.Bookings.MarkNoShow;
+
+public sealed class MarkNoShowHandler
+    : IRequestHandler<MarkNoShowRequest, Result<BookingResponse>>
+{
+    private readonly AppDbContext _db;
+    private readonly BookingTransactionRunner _transactions;
+    private readonly BookingLocks _locks;
+    private readonly ICurrentUser _currentUser;
+    private readonly AuditTrail _auditTrail;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<MarkNoShowHandler> _logger;
+
+    public MarkNoShowHandler(
+        AppDbContext db,
+        BookingTransactionRunner transactions,
+        BookingLocks locks,
+        ICurrentUser currentUser,
+        AuditTrail auditTrail,
+        TimeProvider timeProvider,
+        ILogger<MarkNoShowHandler> logger)
+    {
+        _db = db;
+        _transactions = transactions;
+        _locks = locks;
+        _currentUser = currentUser;
+        _auditTrail = auditTrail;
+        _timeProvider = timeProvider;
+        _logger = logger;
+    }
+
+    public async Task<Result<BookingResponse>> HandleAsync(
+        MarkNoShowRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _transactions.ExecuteAsync(
+            token => MarkNoShowWithinTransactionAsync(request.Id, token),
+            cancellationToken);
+        if (result.IsFailure)
+        {
+            if (result.Error.Type == ErrorType.Conflict)
+            {
+                _logger.LogWarning(
+                    "Booking no-show conflict. BookingId: {BookingId}, ErrorCode: {ErrorCode}",
+                    request.Id,
+                    result.Error.Code);
+            }
+
+            return Result<BookingResponse>.Failure(result.Error);
+        }
+
+        _logger.LogInformation("Booking {BookingId} marked as no-show.", result.Value.Id);
+        return Result<BookingResponse>.Success(BookingResponseFactory.FromSnapshot(result.Value));
+    }
+
+    private async Task<Result<BookingSnapshot>> MarkNoShowWithinTransactionAsync(
+        Guid bookingId,
+        CancellationToken cancellationToken)
+    {
+        if (!await _locks.LockBookingAsync(bookingId, cancellationToken))
+        {
+            return Result<BookingSnapshot>.Failure(BookingErrors.BookingNotFound);
+        }
+
+        var booking = await _db.Bookings
+            .Include(candidate => candidate.Customer)
+            .Include(candidate => candidate.Doctor)
+            .SingleOrDefaultAsync(candidate => candidate.Id == bookingId, cancellationToken);
+        if (booking is null)
+        {
+            return Result<BookingSnapshot>.Failure(BookingErrors.BookingNotFound);
+        }
+
+        var access = BookingAccess.EnsureManaged(_currentUser, booking);
+        if (access.IsFailure)
+        {
+            return Result<BookingSnapshot>.Failure(access.Error);
+        }
+
+        if (!booking.CanTransitionTo(BookingStatus.NoShow))
+        {
+            return Result<BookingSnapshot>.Failure(
+                BookingErrors.InvalidTransition(booking.Status, BookingStatus.NoShow));
+        }
+
+        var nowUtc = _timeProvider.GetUtcNow().UtcDateTime;
+        if (nowUtc < booking.StartDateTimeUtc)
+        {
+            return Result<BookingSnapshot>.Failure(BookingErrors.AppointmentNotStarted);
+        }
+
+        var previousStatus = booking.Status;
+        booking.TransitionTo(BookingStatus.NoShow);
+        booking.PendingExpiresAtUtc = null;
+        _auditTrail.Record(
+            "booking_marked_no_show",
+            nameof(Booking),
+            booking.Id.ToString(),
+            oldValues: new { status = previousStatus.ToString() },
+            newValues: new { status = booking.Status.ToString() });
+        await _db.SaveChangesAsync(cancellationToken);
+
+        var resources = await _db.BookingResources
+            .AsNoTracking()
+            .Where(resource => resource.BookingId == booking.Id)
+            .ToListAsync(cancellationToken);
+        return Result<BookingSnapshot>.Success(BookingSnapshotFactory.Create(booking, resources));
+    }
+}

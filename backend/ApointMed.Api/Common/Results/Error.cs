@@ -14,6 +14,8 @@ public sealed record Error(string Code, string Message, ErrorType Type)
 {
     public IReadOnlyDictionary<string, string[]>? Errors { get; init; }
 
+    public IReadOnlyDictionary<string, object?>? Extensions { get; init; }
+
     public static Error Validation(
         string code,
         string message,
