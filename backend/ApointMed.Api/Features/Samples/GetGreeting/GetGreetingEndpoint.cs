@@ -17,6 +17,7 @@ public sealed class GetGreetingEndpoint : IEndpoint
                 var result = await handler.HandleAsync(request, cancellationToken);
                 return result.ToHttpResult();
             })
+            .AllowAnonymous()
             .WithName("GetGreeting")
             .WithTags("Samples")
             .WithSummary("Sample slice used to verify endpoint discovery, validation and error responses.")

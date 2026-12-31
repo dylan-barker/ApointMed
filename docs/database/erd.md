@@ -40,6 +40,8 @@ erDiagram
     string LastName
     bool IsActive
     timestamptz LastLoginAtUtc
+    timestamptz PrivacyConsentAtUtc
+    string PrivacyConsentVersion
   }
   ROLE {
     uuid Id PK "seeded fixed GUID"

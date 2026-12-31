@@ -12,6 +12,12 @@ public sealed class ApplicationUser : IdentityUser<Guid>, IAuditableEntity
 
     public bool IsActive { get; set; } = true;
 
+    public DateTime? LastLoginAtUtc { get; set; }
+
+    public DateTime? PrivacyConsentAtUtc { get; set; }
+
+    public string? PrivacyConsentVersion { get; set; }
+
     public DateTime CreatedAtUtc { get; set; }
 
     public DateTime UpdatedAtUtc { get; set; }

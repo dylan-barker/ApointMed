@@ -67,6 +67,26 @@ Optional startup configuration:
 | `DevelopmentSeed:DoctorPassword` | `DevelopmentSeed__DoctorPassword=...` | Password for the two sample doctor accounts; doctors are skipped when unset |
 | `InitialAdmin:Email` / `InitialAdmin:Password` | `InitialAdmin__Email`, `InitialAdmin__Password` | Create the first administrator on startup if the account does not exist |
 | `InitialAdmin:FirstName` / `InitialAdmin:LastName` | `InitialAdmin__FirstName`, `InitialAdmin__LastName` | Optional name for the first administrator |
+| `Jwt:SigningKey` | `Jwt__SigningKey` | HS256 signing key for access tokens, at least 32 characters. Required in Production; Development/Testing fall back to an ephemeral key when unset |
+| `Jwt:Issuer` / `Jwt:Audience` | `Jwt__Issuer`, `Jwt__Audience` | Access token issuer and audience (defaults `ApointMed` / `ApointMed.Client`) |
+| `Jwt:AccessTokenMinutes` / `Jwt:RefreshTokenDays` | `Jwt__AccessTokenMinutes`, `Jwt__RefreshTokenDays` | Access token lifetime (default 15 minutes) and refresh token lifetime (default 14 days) |
+| `PasswordReset:TokenLifetimeMinutes` | `PasswordReset__TokenLifetimeMinutes` | Password reset token lifetime (default 60 minutes) |
+| `PasswordReset:ResetLink` | `PasswordReset__ResetLink` | Base link used in password reset emails (default `apointmed://reset-password`) |
+| `AuthRateLimiting:PermitLimit` / `AuthRateLimiting:WindowSeconds` | `AuthRateLimiting__PermitLimit`, `AuthRateLimiting__WindowSeconds` | Per-IP fixed window limit for authentication endpoints (default 10 requests per 60 seconds) |
+| `Privacy:NoticeVersion` | `Privacy__NoticeVersion` | Privacy notice version recorded on registration (default `1.0`) |
+| `Smtp:Host` / `Smtp:Port` | `Smtp__Host`, `Smtp__Port` | SMTP server for outbound email (defaults point at local Mailpit: `localhost:1025`) |
+| `Smtp:EnableSsl` / `Smtp:UserName` / `Smtp:Password` | `Smtp__EnableSsl`, `Smtp__UserName`, `Smtp__Password` | Optional SMTP transport security and credentials |
+| `Smtp:FromAddress` / `Smtp:FromName` | `Smtp__FromAddress`, `Smtp__FromName` | Sender identity for outbound email |
+
+Authentication endpoints live under `/api/auth`: `register`, `login`, `refresh`, `logout`, `forgot-password`,
+`reset-password` and `me`. Refresh tokens are stored hashed, rotate on use, and the whole token family is revoked
+when a previously used token is replayed, when logout is called, or when a password is reset.
+
+Profile and clinic setup endpoints live under `/api/customers` (`/me` for the signed-in patient),
+`/api/doctors`, `/api/specialties`, `/api/services`, `/api/resource-types` and `/api/resources`.
+Patients can only view or update their own customer profile, and responses omit administrative fields
+for non-administrators. Access to and changes of customer data are recorded in `AuditLogs` with the
+acting user, correlation ID and old/new values.
 
 Migrations can also be applied manually:
 

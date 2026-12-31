@@ -11,6 +11,7 @@ public sealed class ApplicationUserConfiguration : IEntityTypeConfiguration<Appl
         builder.Property(user => user.FirstName).HasMaxLength(100).IsRequired();
         builder.Property(user => user.LastName).HasMaxLength(100).IsRequired();
         builder.Property(user => user.IsActive).HasDefaultValue(true).IsRequired();
+        builder.Property(user => user.PrivacyConsentVersion).HasMaxLength(32);
         builder.ConfigureAudit();
     }
 }

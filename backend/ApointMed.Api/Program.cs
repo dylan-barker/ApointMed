@@ -1,11 +1,51 @@
 using System.Threading.RateLimiting;
+using ApointMed.Api.Common.Authorization;
 using ApointMed.Api.Common.Configuration;
 using ApointMed.Api.Common.Endpoints;
 using ApointMed.Api.Common.Handlers;
 using ApointMed.Api.Common.Logging;
 using ApointMed.Api.Common.Middleware;
+using ApointMed.Api.Common.Pagination;
 using ApointMed.Api.Common.Results;
+using ApointMed.Api.Features.Authentication.ForgotPassword;
+using ApointMed.Api.Features.Authentication.GetCurrentUser;
+using ApointMed.Api.Features.Authentication.Login;
+using ApointMed.Api.Features.Authentication.Logout;
+using ApointMed.Api.Features.Authentication.RefreshToken;
+using ApointMed.Api.Features.Authentication.Register;
+using ApointMed.Api.Features.Authentication.ResetPassword;
+using ApointMed.Api.Features.Customers.CreateCustomer;
+using ApointMed.Api.Features.Customers.GetCustomer;
+using ApointMed.Api.Features.Customers.GetMyCustomerProfile;
+using ApointMed.Api.Features.Customers.SearchCustomers;
+using ApointMed.Api.Features.Customers.Shared;
+using ApointMed.Api.Features.Customers.UpdateCustomer;
+using ApointMed.Api.Features.Doctors.CreateDoctor;
+using ApointMed.Api.Features.Doctors.GetDoctor;
+using ApointMed.Api.Features.Doctors.SearchDoctors;
+using ApointMed.Api.Features.Doctors.Shared;
+using ApointMed.Api.Features.Doctors.Specialties.CreateSpecialty;
+using ApointMed.Api.Features.Doctors.Specialties.ListSpecialties;
+using ApointMed.Api.Features.Doctors.Specialties.UpdateSpecialty;
+using ApointMed.Api.Features.Doctors.UpdateDoctor;
+using ApointMed.Api.Features.Resources.Resources.CreateResource;
+using ApointMed.Api.Features.Resources.Resources.GetResource;
+using ApointMed.Api.Features.Resources.Resources.SearchResources;
+using ApointMed.Api.Features.Resources.Resources.UpdateResource;
+using ApointMed.Api.Features.Resources.ResourceTypes.CreateResourceType;
+using ApointMed.Api.Features.Resources.ResourceTypes.ListResourceTypes;
+using ApointMed.Api.Features.Resources.ResourceTypes.UpdateResourceType;
+using ApointMed.Api.Features.Resources.Shared;
 using ApointMed.Api.Features.Samples.GetGreeting;
+using ApointMed.Api.Features.Services.CreateService;
+using ApointMed.Api.Features.Services.DeactivateService;
+using ApointMed.Api.Features.Services.GetService;
+using ApointMed.Api.Features.Services.SearchServices;
+using ApointMed.Api.Features.Services.Shared;
+using ApointMed.Api.Features.Services.UpdateService;
+using ApointMed.Api.Infrastructure.Auditing;
+using ApointMed.Api.Infrastructure.Authentication;
+using ApointMed.Api.Infrastructure.Notifications;
 using ApointMed.Api.Infrastructure.Persistence;
 using ApointMed.Api.Infrastructure.Persistence.Seed;
 using FluentValidation;
@@ -24,6 +64,9 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
 
 builder.Services.Configure<CorsOptions>(builder.Configuration.GetSection(CorsOptions.SectionName));
 builder.Services.Configure<RateLimitingOptions>(builder.Configuration.GetSection(RateLimitingOptions.SectionName));
+builder.Services.Configure<AuthRateLimitingOptions>(
+    builder.Configuration.GetSection(AuthRateLimitingOptions.SectionName));
+builder.Services.Configure<PrivacyOptions>(builder.Configuration.GetSection(PrivacyOptions.SectionName));
 
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
@@ -31,10 +74,44 @@ builder.Services.AddHealthChecks();
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 builder.Services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Scoped);
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddAuthenticationServices(builder.Configuration);
+builder.Services.AddNotifications(builder.Configuration);
 builder.Services.Configure<InitialAdminOptions>(
     builder.Configuration.GetSection(InitialAdminOptions.SectionName));
 
 builder.Services.AddScoped<IRequestHandler<GetGreetingRequest, Result<GetGreetingResponse>>, GetGreetingHandler>();
+builder.Services.AddScoped<IRequestHandler<RegisterRequest, Result<AuthResponse>>, RegisterHandler>();
+builder.Services.AddScoped<IRequestHandler<LoginRequest, Result<AuthResponse>>, LoginHandler>();
+builder.Services.AddScoped<IRequestHandler<RefreshTokenRequest, Result<AuthResponse>>, RefreshTokenHandler>();
+builder.Services.AddScoped<IRequestHandler<LogoutRequest, Result>, LogoutHandler>();
+builder.Services.AddScoped<IRequestHandler<ForgotPasswordRequest, Result>, ForgotPasswordHandler>();
+builder.Services.AddScoped<IRequestHandler<ResetPasswordRequest, Result>, ResetPasswordHandler>();
+builder.Services.AddScoped<IRequestHandler<GetCurrentUserRequest, Result<CurrentUserResponse>>, GetCurrentUserHandler>();
+builder.Services.AddScoped<AuditTrail>();
+builder.Services.AddScoped<IRequestHandler<CreateCustomerRequest, Result<CustomerProfileResponse>>, CreateCustomerHandler>();
+builder.Services.AddScoped<IRequestHandler<GetCustomerRequest, Result<CustomerProfileResponse>>, GetCustomerHandler>();
+builder.Services.AddScoped<IRequestHandler<GetMyCustomerProfileRequest, Result<CustomerProfileResponse>>, GetMyCustomerProfileHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateCustomerRequest, Result<CustomerProfileResponse>>, UpdateCustomerHandler>();
+builder.Services.AddScoped<IRequestHandler<SearchCustomersRequest, Result<PagedResult<CustomerSummaryResponse>>>, SearchCustomersHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateDoctorRequest, Result<DoctorProfileResponse>>, CreateDoctorHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateDoctorRequest, Result<DoctorProfileResponse>>, UpdateDoctorHandler>();
+builder.Services.AddScoped<IRequestHandler<GetDoctorRequest, Result<DoctorProfileResponse>>, GetDoctorHandler>();
+builder.Services.AddScoped<IRequestHandler<SearchDoctorsRequest, Result<PagedResult<DoctorSummaryResponse>>>, SearchDoctorsHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateSpecialtyRequest, Result<SpecialtyResponse>>, CreateSpecialtyHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateSpecialtyRequest, Result<SpecialtyResponse>>, UpdateSpecialtyHandler>();
+builder.Services.AddScoped<IRequestHandler<ListSpecialtiesRequest, Result<PagedResult<SpecialtyResponse>>>, ListSpecialtiesHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateServiceRequest, Result<ServiceResponse>>, CreateServiceHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateServiceRequest, Result<ServiceResponse>>, UpdateServiceHandler>();
+builder.Services.AddScoped<IRequestHandler<DeactivateServiceRequest, Result<ServiceResponse>>, DeactivateServiceHandler>();
+builder.Services.AddScoped<IRequestHandler<GetServiceRequest, Result<ServiceResponse>>, GetServiceHandler>();
+builder.Services.AddScoped<IRequestHandler<SearchServicesRequest, Result<PagedResult<ServiceSummaryResponse>>>, SearchServicesHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateResourceTypeRequest, Result<ResourceTypeResponse>>, CreateResourceTypeHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateResourceTypeRequest, Result<ResourceTypeResponse>>, UpdateResourceTypeHandler>();
+builder.Services.AddScoped<IRequestHandler<ListResourceTypesRequest, Result<PagedResult<ResourceTypeResponse>>>, ListResourceTypesHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateResourceRequest, Result<ResourceResponse>>, CreateResourceHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateResourceRequest, Result<ResourceResponse>>, UpdateResourceHandler>();
+builder.Services.AddScoped<IRequestHandler<GetResourceRequest, Result<ResourceResponse>>, GetResourceHandler>();
+builder.Services.AddScoped<IRequestHandler<SearchResourcesRequest, Result<PagedResult<ResourceSummaryResponse>>>, SearchResourcesHandler>();
 
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 {
@@ -59,6 +136,23 @@ builder.Services.AddRateLimiter(options =>
 
         return RateLimitPartition.GetFixedWindowLimiter(
             httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = rateLimitOptions.PermitLimit,
+                Window = TimeSpan.FromSeconds(rateLimitOptions.WindowSeconds),
+                QueueLimit = 0,
+                AutoReplenishment = true,
+            });
+    });
+
+    options.AddPolicy(RateLimitingPolicies.Authentication, httpContext =>
+    {
+        var rateLimitOptions = httpContext.RequestServices
+            .GetRequiredService<IOptions<AuthRateLimitingOptions>>()
+            .Value;
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            $"auth:{httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown"}",
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = rateLimitOptions.PermitLimit,
@@ -94,6 +188,8 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+_ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSerilogRequestLogging();
@@ -102,7 +198,7 @@ app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint("/openapi/v1.json", "ApointMed API v1");
@@ -110,7 +206,10 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.MapHealthChecks("/health").DisableRateLimiting();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapHealthChecks("/health").DisableRateLimiting().AllowAnonymous();
 app.MapEndpoints();
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))

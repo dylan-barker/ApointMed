@@ -3,10 +3,15 @@ using HttpResults = Microsoft.AspNetCore.Http.Results;
 
 namespace ApointMed.Api.Common.Validation;
 
+public static class ValidationErrorCodes
+{
+    public const string ValidationFailed = "validation_failed";
+}
+
 public sealed class ValidationFilter<TRequest> : IEndpointFilter
     where TRequest : class
 {
-    public const string ValidationErrorCode = "validation_failed";
+    public const string ValidationErrorCode = ValidationErrorCodes.ValidationFailed;
 
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
@@ -39,7 +44,7 @@ public sealed class ValidationFilter<TRequest> : IEndpointFilter
             detail: "One or more validation errors occurred.",
             extensions: new Dictionary<string, object?>
             {
-                [Common.Results.ProblemDetailsFactory.CodeExtension] = ValidationErrorCode,
+                [Common.Results.ProblemDetailsFactory.CodeExtension] = ValidationErrorCodes.ValidationFailed,
             });
     }
 }
