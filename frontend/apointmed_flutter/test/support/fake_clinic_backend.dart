@@ -28,16 +28,90 @@ class FakeClinicBackend {
   final List<Map<String, dynamic>> specialties = [];
   final List<Map<String, dynamic>> resources = [];
   final List<Map<String, dynamic>> resourceTypes = [];
+  final List<Map<String, dynamic>> users = [];
+  final List<Map<String, dynamic>> roles = [];
+  final List<Map<String, dynamic>> permissions = [];
+  final List<Map<String, dynamic>> holidays = [];
+  final Map<String, List<Map<String, dynamic>>> blockedPeriods = {};
+  final Map<String, List<Map<String, dynamic>>> scheduleExceptions = {};
   final Map<String, List<Map<String, dynamic>>> workingHours = {};
   final List<Map<String, dynamic>> bookings = [];
   final Map<String, Map<String, dynamic>> _idempotency = {};
   final List<RequestOptions> requests = [];
+  final Map<String, dynamic> bookingPolicy = {
+    'clinicTimeZoneId': 'Africa/Johannesburg',
+    'pendingHoldHours': 24,
+    'pendingExpiryBeforeAppointmentMinutes': 120,
+    'patientCancellationCutoffHours': 24,
+    'minimumBookingNoticeMinutes': 120,
+    'bookingWindowDays': 60,
+    'slotIntervalMinutes': 15,
+    'updatedAtUtc': DateTime.utc(2026, 1, 1).toIso8601String(),
+  };
 
   late Map<String, dynamic> customerProfile;
   bool failNextBookingCreate = false;
   int _sequence = 0;
 
   void seedSampleClinic() {
+    for (final permission in _seedPermissions) {
+      permissions.add({'name': permission.$1, 'description': permission.$2});
+    }
+    roles.addAll([
+      {
+        'id': 'role-admin',
+        'name': 'Administrator',
+        'permissions': [
+          'users.manage',
+          'roles.manage',
+          'doctors.manage',
+          'services.manage',
+          'resources.manage',
+          'schedules.manage',
+          'holidays.manage',
+          'booking-policies.manage',
+          'reports.read',
+          'bookings.read',
+          'bookings.manage',
+          'customers.read',
+          'customers.manage',
+          'bookings.create',
+        ],
+      },
+      {
+        'id': 'role-doctor',
+        'name': 'Doctor',
+        'permissions': [
+          'customers.read',
+          'bookings.read-assigned',
+          'bookings.manage-assigned',
+          'profile.manage-own',
+        ],
+      },
+      {
+        'id': 'role-patient',
+        'name': 'Patient',
+        'permissions': [
+          'bookings.create',
+          'bookings.read-own',
+          'bookings.cancel-own',
+          'bookings.reschedule-own',
+          'profile.manage-own',
+        ],
+      },
+    ]);
+    users.add({
+      'id': 'user-admin',
+      'email': 'admin@example.com',
+      'firstName': 'Ada',
+      'lastName': 'Admin',
+      'phoneNumber': null,
+      'isActive': true,
+      'roles': ['Administrator'],
+      'lastLoginAtUtc': null,
+      'createdAtUtc': DateTime.utc(2026, 1, 1).toIso8601String(),
+      'updatedAtUtc': DateTime.utc(2026, 1, 1).toIso8601String(),
+    });
     specialties.add({
       'id': 'spec-1',
       'name': 'General practice',
@@ -141,6 +215,163 @@ class FakeClinicBackend {
         'phoneNumber': body['phoneNumber'],
       };
       return jsonResponse(customerProfile);
+    }
+    if (method == 'GET' && path == '/api/users') {
+      return _paged(users, options);
+    }
+    if (method == 'POST' && path == '/api/users') {
+      return _createUser(options);
+    }
+    final userMatch = RegExp(r'^/api/users/([^/]+)$').firstMatch(path);
+    if (userMatch != null) {
+      final userId = userMatch.group(1)!;
+      if (method == 'GET') {
+        final user = _findBy(users, userId);
+        return user == null
+            ? _problem(404, 'user_not_found', 'User not found.')
+            : jsonResponse(user);
+      }
+      if (method == 'PUT') {
+        return _updateUser(userId, options);
+      }
+    }
+    if (method == 'GET' && path == '/api/roles') {
+      return jsonResponse([for (final role in roles) _roleResponse(role)]);
+    }
+    if (method == 'GET' && path == '/api/permissions') {
+      return jsonResponse(permissions);
+    }
+    final rolePermissionsMatch = RegExp(r'^/api/roles/([^/]+)/permissions$')
+        .firstMatch(path);
+    if (rolePermissionsMatch != null && method == 'PUT') {
+      return _updateRolePermissions(rolePermissionsMatch.group(1)!, options);
+    }
+    if (method == 'GET' && path == '/api/booking-policy') {
+      return jsonResponse(bookingPolicy);
+    }
+    if (method == 'PUT' && path == '/api/booking-policy') {
+      final body = _body(options);
+      bookingPolicy.addAll({
+        'clinicTimeZoneId': body['clinicTimeZoneId'],
+        'pendingHoldHours': body['pendingHoldHours'],
+        'pendingExpiryBeforeAppointmentMinutes':
+            body['pendingExpiryBeforeAppointmentMinutes'],
+        'patientCancellationCutoffHours':
+            body['patientCancellationCutoffHours'],
+        'minimumBookingNoticeMinutes': body['minimumBookingNoticeMinutes'],
+        'bookingWindowDays': body['bookingWindowDays'],
+        'slotIntervalMinutes': body['slotIntervalMinutes'],
+        'updatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+      });
+      return jsonResponse(bookingPolicy);
+    }
+    if (method == 'GET' && path == '/api/admin/reports') {
+      return jsonResponse(_buildReport(query));
+    }
+    if (method == 'GET' && path == '/api/holidays') {
+      return jsonResponse(holidays);
+    }
+    if (method == 'POST' && path == '/api/holidays') {
+      final body = _body(options);
+      final holiday = {
+        'id': 'holiday-${++_sequence}',
+        'date': body['date'],
+        'name': body['name'],
+        'isActive': true,
+        'createdAtUtc': DateTime.now().toUtc().toIso8601String(),
+        'updatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+      };
+      holidays.add(holiday);
+      return jsonResponse(holiday, statusCode: 201);
+    }
+    final holidayMatch = RegExp(r'^/api/holidays/([^/]+)$').firstMatch(path);
+    if (holidayMatch != null && method == 'DELETE') {
+      final holiday = _findBy(holidays, holidayMatch.group(1)!);
+      if (holiday == null) {
+        return _problem(404, 'holiday_not_found', 'Holiday not found.');
+      }
+      holiday['isActive'] = false;
+      holiday['updatedAtUtc'] = DateTime.now().toUtc().toIso8601String();
+      return jsonResponse(null, statusCode: 204);
+    }
+    final blockedMatch = RegExp(
+      r'^/api/doctors/([^/]+)/blocked-periods(?:/([^/]+))?$',
+    ).firstMatch(path);
+    if (blockedMatch != null) {
+      final doctorId = blockedMatch.group(1)!;
+      final blockedId = blockedMatch.group(2);
+      if (blockedId == null && method == 'GET') {
+        return jsonResponse(blockedPeriods[doctorId] ?? const []);
+      }
+      if (blockedId == null && method == 'POST') {
+        final body = _body(options);
+        final period = {
+          'id': 'blocked-${++_sequence}',
+          'doctorId': doctorId,
+          'startDateTimeUtc': body['startDateTimeUtc'],
+          'endDateTimeUtc': body['endDateTimeUtc'],
+          'reason': body['reason'],
+          'isActive': true,
+          'createdAtUtc': DateTime.now().toUtc().toIso8601String(),
+          'updatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+        };
+        blockedPeriods.putIfAbsent(doctorId, () => []).add(period);
+        return jsonResponse(period, statusCode: 201);
+      }
+      if (blockedId != null && method == 'DELETE') {
+        final period = _findBy(blockedPeriods[doctorId] ?? const [], blockedId);
+        if (period == null) {
+          return _problem(
+            404,
+            'blocked_period_not_found',
+            'Blocked period not found.',
+          );
+        }
+        period['isActive'] = false;
+        return jsonResponse(null, statusCode: 204);
+      }
+    }
+    final exceptionMatch = RegExp(
+      r'^/api/doctors/([^/]+)/schedule-exceptions(?:/([^/]+))?$',
+    ).firstMatch(path);
+    if (exceptionMatch != null) {
+      final doctorId = exceptionMatch.group(1)!;
+      final exceptionId = exceptionMatch.group(2);
+      if (exceptionId == null && method == 'GET') {
+        return jsonResponse(scheduleExceptions[doctorId] ?? const []);
+      }
+      if (exceptionId == null && method == 'POST') {
+        final body = _body(options);
+        final exception = {
+          'id': 'exception-${++_sequence}',
+          'doctorId': doctorId,
+          'date': body['date'],
+          'isAvailable': body['isAvailable'],
+          'startTime': body['isAvailable'] == true ? body['startTime'] : null,
+          'endTime': body['isAvailable'] == true ? body['endTime'] : null,
+          'reason': body['reason'],
+          'createdAtUtc': DateTime.now().toUtc().toIso8601String(),
+          'updatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+        };
+        scheduleExceptions.putIfAbsent(doctorId, () => []).add(exception);
+        return jsonResponse(exception, statusCode: 201);
+      }
+      if (exceptionId != null && method == 'DELETE') {
+        final list = scheduleExceptions[doctorId] ?? const [];
+        final before = list.length;
+        scheduleExceptions[doctorId] = [
+          for (final exception in list)
+            if (exception['id'] != exceptionId) exception,
+        ];
+        if (scheduleExceptions[doctorId]!.length == before) {
+          return _problem(
+            404,
+            'schedule_exception_not_found',
+            'Schedule exception not found.',
+          );
+        }
+        return jsonResponse(null, statusCode: 204);
+      }
     }
     if (method == 'GET' && path == '/api/doctors') {
       return _doctorsList(query);
@@ -300,6 +531,283 @@ class FakeClinicBackend {
       }
     }
     return _problem(404, 'not_found', 'No fake route for $method $path.');
+  }
+
+  static const List<(String, String)> _seedPermissions = [
+    ('users.manage', 'Create, update, deactivate and inspect user accounts.'),
+    ('roles.manage', 'Manage roles and role permissions.'),
+    ('doctors.manage', 'Create, update and deactivate doctors.'),
+    ('services.manage', 'Create, update and deactivate services.'),
+    ('resources.manage', 'Manage resource types and resources.'),
+    (
+      'schedules.manage',
+      'Manage working hours, exceptions and blocked periods.',
+    ),
+    ('holidays.manage', 'Manage clinic holidays.'),
+    ('booking-policies.manage', 'Manage booking policy settings.'),
+    ('reports.read', 'View operational reports.'),
+    ('bookings.read', 'Read bookings for any patient or doctor.'),
+    (
+      'bookings.manage',
+      'Confirm, cancel, complete and mark no-show for any booking.',
+    ),
+    ('customers.read', 'Read customer profiles.'),
+    ('customers.manage', 'Update customer profiles.'),
+    ('bookings.create', 'Create bookings.'),
+    ('bookings.read-own', "Read the signed-in patient's bookings."),
+    ('bookings.cancel-own', "Cancel the signed-in patient's bookings."),
+    ('bookings.reschedule-own', "Reschedule the signed-in patient's bookings."),
+    (
+      'bookings.read-assigned',
+      'Read bookings assigned to the signed-in doctor.',
+    ),
+    (
+      'bookings.manage-assigned',
+      'Confirm, complete and mark no-show for assigned bookings.',
+    ),
+    ('profile.manage-own', "Update the signed-in user's own profile."),
+  ];
+
+  ResponseBody _createUser(RequestOptions options) {
+    final body = _body(options);
+    final email = '${body['email'] ?? ''}'.toLowerCase();
+    if (users.any((user) => '${user['email']}'.toLowerCase() == email)) {
+      return _problem(
+        409,
+        'email_already_registered',
+        'An account with this email already exists.',
+      );
+    }
+    final user = {
+      'id': 'user-${++_sequence}',
+      'email': body['email'],
+      'firstName': body['firstName'],
+      'lastName': body['lastName'],
+      'phoneNumber': body['phoneNumber'],
+      'isActive': true,
+      'roles': ['Administrator'],
+      'lastLoginAtUtc': null,
+      'createdAtUtc': DateTime.now().toUtc().toIso8601String(),
+      'updatedAtUtc': DateTime.now().toUtc().toIso8601String(),
+    };
+    users.add(user);
+    return jsonResponse(user, statusCode: 201);
+  }
+
+  ResponseBody _updateUser(String id, RequestOptions options) {
+    final user = _findBy(users, id);
+    if (user == null) {
+      return _problem(404, 'user_not_found', 'User not found.');
+    }
+    final body = _body(options);
+    final email = '${body['email'] ?? ''}'.toLowerCase();
+    if (users.any(
+      (candidate) =>
+          candidate['id'] != id &&
+          '${candidate['email']}'.toLowerCase() == email,
+    )) {
+      return _problem(
+        409,
+        'email_already_registered',
+        'An account with this email already exists.',
+      );
+    }
+    final isActive = body['isActive'] as bool? ?? true;
+    final isAdministrator = (user['roles'] as List).contains('Administrator');
+    if (user['isActive'] == true && !isActive && isAdministrator) {
+      final activeAdministrators = users
+          .where(
+            (candidate) =>
+                candidate['isActive'] == true &&
+                (candidate['roles'] as List).contains('Administrator'),
+          )
+          .length;
+      if (activeAdministrators <= 1) {
+        return _problem(
+          409,
+          'last_administrator_required',
+          'At least one active administrator must remain.',
+        );
+      }
+    }
+    user['email'] = body['email'];
+    user['firstName'] = body['firstName'];
+    user['lastName'] = body['lastName'];
+    user['phoneNumber'] = body['phoneNumber'];
+    user['isActive'] = isActive;
+    user['updatedAtUtc'] = DateTime.now().toUtc().toIso8601String();
+    return jsonResponse(user);
+  }
+
+  Map<String, dynamic> _buildReport(Map<String, dynamic> query) {
+    final from = '${query['from'] ?? ''}';
+    final to = '${query['to'] ?? ''}';
+    final filtered = bookings.where((booking) {
+      final start = DateTime.parse(booking['startDateTimeUtc'] as String)
+          .toUtc();
+      final localDate = ClinicTime.dateKey(
+        ClinicTime.fromUtc(start, timeZoneId),
+      );
+      return localDate.compareTo(from) >= 0 && localDate.compareTo(to) <= 0;
+    }).toList();
+    final statuses = const [
+      'Pending',
+      'Confirmed',
+      'Cancelled',
+      'Completed',
+      'NoShow',
+    ];
+    final statusCounts = {
+      for (final status in statuses)
+        status: filtered.where((booking) => booking['status'] == status).length,
+    };
+    final total = filtered.length;
+    double? rate(num numerator, num denominator) => denominator == 0
+        ? null
+        : (numerator / denominator * 10000).round() / 10000;
+
+    final doctorRows = <Map<String, dynamic>>[];
+    var totalCapacityMinutes = 0;
+    var totalBookedMinutes = 0;
+    for (final doctor in doctors.where(
+      (doctor) =>
+          doctor['isActive'] == true ||
+          filtered.any((booking) => booking['doctorId'] == doctor['id']),
+    )) {
+      final doctorBookings = filtered
+          .where((booking) => booking['doctorId'] == doctor['id'])
+          .toList();
+      final bookedMinutes = doctorBookings
+          .where((booking) => booking['status'] != 'Cancelled')
+          .fold<int>(
+            0,
+            (sum, booking) =>
+                sum +
+                DateTime.parse(booking['endDateTimeUtc'] as String)
+                    .difference(
+                      DateTime.parse(booking['startDateTimeUtc'] as String),
+                    )
+                    .inMinutes,
+          );
+      final capacityMinutes = _capacityMinutes(doctor, from, to);
+      totalBookedMinutes += bookedMinutes;
+      totalCapacityMinutes += capacityMinutes;
+      doctorRows.add({
+        'doctorId': doctor['id'],
+        'doctorName': '${doctor['firstName']} ${doctor['lastName']}'.trim(),
+        'totalBookings': doctorBookings.length,
+        'utilisationRate': rate(bookedMinutes, capacityMinutes),
+      });
+    }
+
+    final serviceRows = [
+      for (final service in services)
+        if (filtered.any((booking) => booking['serviceId'] == service['id']))
+          {
+            'serviceId': service['id'],
+            'serviceName': service['name'],
+            'totalBookings': filtered
+                .where((booking) => booking['serviceId'] == service['id'])
+                .length,
+          },
+    ];
+
+    return {
+      'from': from,
+      'to': to,
+      'timeZoneId': timeZoneId,
+      'totalBookings': total,
+      'bookingsByStatus': [
+        for (final status in statuses)
+          {'status': status, 'count': statusCounts[status]},
+      ],
+      'bookingsByDoctor': doctorRows,
+      'bookingsByService': serviceRows,
+      'cancellationRate': rate(statusCounts['Cancelled']!, total),
+      'noShowRate': rate(statusCounts['NoShow']!, total),
+      'utilisationRate': rate(totalBookedMinutes, totalCapacityMinutes),
+    };
+  }
+
+  int _capacityMinutes(Map<String, dynamic> doctor, String from, String to) {
+    final start = DateTime.tryParse('${from}T00:00:00Z');
+    final end = DateTime.tryParse('${to}T00:00:00Z');
+    if (start == null || end == null || end.isBefore(start)) {
+      return 0;
+    }
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    final hours = workingHours[doctor['id']] ?? const [];
+    var minutes = 0;
+    for (
+      var day = start;
+      !day.isAfter(end);
+      day = day.add(const Duration(days: 1))
+    ) {
+      final dayName = weekdays[day.weekday - 1];
+      for (final hour in hours) {
+        if (hour['isActive'] != true || hour['dayOfWeek'] != dayName) {
+          continue;
+        }
+        final startParts = '${hour['startTime']}'
+            .split(':')
+            .map(int.parse)
+            .toList();
+        final endParts = '${hour['endTime']}'
+            .split(':')
+            .map(int.parse)
+            .toList();
+        final windowMinutes =
+            (endParts[0] * 60 + endParts[1]) -
+            (startParts[0] * 60 + startParts[1]);
+        if (windowMinutes > 0) {
+          minutes += windowMinutes;
+        }
+      }
+    }
+    return minutes * (doctor['capacity'] as int? ?? 1);
+  }
+
+  Map<String, dynamic> _roleResponse(Map<String, dynamic> role) {
+    final catalog = {
+      for (final permission in permissions) permission['name']: permission,
+    };
+    return {
+      'id': role['id'],
+      'name': role['name'],
+      'permissions': [
+        for (final name in role['permissions'] as List)
+          if (catalog[name] != null) catalog[name],
+      ],
+    };
+  }
+
+  ResponseBody _updateRolePermissions(String id, RequestOptions options) {
+    final role = _findBy(roles, id);
+    if (role == null) {
+      return _problem(404, 'role_not_found', 'Role not found.');
+    }
+    final requested = (_body(options)['permissions'] as List? ?? const [])
+        .map((permission) => '$permission')
+        .toList();
+    if (role['name'] == 'Administrator' &&
+        (!requested.contains('users.manage') ||
+            !requested.contains('roles.manage'))) {
+      return _problem(
+        409,
+        'administrator_role_requires_core_permissions',
+        'The Administrator role must keep user and role management permissions.',
+      );
+    }
+    role['permissions'] = requested;
+    return jsonResponse(_roleResponse(role));
   }
 
   ResponseBody _problem(int status, String code, String detail) {

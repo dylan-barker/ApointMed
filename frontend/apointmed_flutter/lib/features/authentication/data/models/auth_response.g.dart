@@ -33,10 +33,10 @@ _AuthResponse _$AuthResponseFromJson(Map<String, dynamic> json) =>
         json['accessTokenExpiresAtUtc'] as String,
       ),
       expiresIn: (json['expiresIn'] as num).toInt(),
-      refreshToken: json['refreshToken'] as String,
-      refreshTokenExpiresAtUtc: DateTime.parse(
-        json['refreshTokenExpiresAtUtc'] as String,
-      ),
+      refreshToken: json['refreshToken'] as String?,
+      refreshTokenExpiresAtUtc: json['refreshTokenExpiresAtUtc'] == null
+          ? null
+          : DateTime.parse(json['refreshTokenExpiresAtUtc'] as String),
       user: AuthUserDto.fromJson(json['user'] as Map<String, dynamic>),
     );
 
@@ -49,6 +49,6 @@ Map<String, dynamic> _$AuthResponseToJson(
   'expiresIn': instance.expiresIn,
   'refreshToken': instance.refreshToken,
   'refreshTokenExpiresAtUtc': instance.refreshTokenExpiresAtUtc
-      .toIso8601String(),
+      ?.toIso8601String(),
   'user': instance.user,
 };

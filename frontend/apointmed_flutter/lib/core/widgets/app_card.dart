@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_tokens.dart';
 
-class AppCard extends StatelessWidget {
+class AppCard extends StatefulWidget {
   const AppCard({
     super.key,
     required this.child,
@@ -17,19 +17,28 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<AppCard> createState() => _AppCardState();
+}
+
+class _AppCardState extends State<AppCard> {
+  bool _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
     final isDark = context.isDarkMode;
-    final resolvedPadding = padding ?? EdgeInsets.all(tokens.space16);
+    final resolvedPadding = widget.padding ?? EdgeInsets.all(tokens.space16);
     final radius = BorderRadius.circular(tokens.radiusCard);
 
     final decoration = BoxDecoration(
-      color: color ?? theme.colorScheme.surface,
+      color: widget.color ?? theme.colorScheme.surface,
       borderRadius: radius,
-      border: isDark
+      border: _focused
+          ? Border.all(color: theme.colorScheme.primary, width: 2)
+          : isDark
           ? Border.all(color: theme.colorScheme.outlineVariant)
-          : null,
+          : Border.all(color: Colors.transparent),
       boxShadow: isDark
           ? null
           : [
@@ -41,11 +50,11 @@ class AppCard extends StatelessWidget {
             ],
     );
 
-    if (onTap == null) {
+    if (widget.onTap == null) {
       return Container(
         padding: resolvedPadding,
         decoration: decoration,
-        child: child,
+        child: widget.child,
       );
     }
 
@@ -55,8 +64,14 @@ class AppCard extends StatelessWidget {
         decoration: decoration,
         child: InkWell(
           borderRadius: radius,
-          onTap: onTap,
-          child: Padding(padding: resolvedPadding, child: child),
+          onTap: widget.onTap,
+          onFocusChange: (focused) {
+            if (mounted) {
+              setState(() => _focused = focused);
+            }
+          },
+          focusColor: Colors.transparent,
+          child: Padding(padding: resolvedPadding, child: widget.child),
         ),
       ),
     );

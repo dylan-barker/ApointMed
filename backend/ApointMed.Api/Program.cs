@@ -8,6 +8,17 @@ using ApointMed.Api.Common.Logging;
 using ApointMed.Api.Common.Middleware;
 using ApointMed.Api.Common.Pagination;
 using ApointMed.Api.Common.Results;
+using ApointMed.Api.Features.Administration.BookingPolicies.GetBookingPolicy;
+using ApointMed.Api.Features.Administration.BookingPolicies.UpdateBookingPolicy;
+using ApointMed.Api.Features.Administration.PermissionCatalog.ListPermissions;
+using ApointMed.Api.Features.Administration.Reports.GetReport;
+using ApointMed.Api.Features.Administration.Roles.ListRoles;
+using ApointMed.Api.Features.Administration.Roles.UpdateRolePermissions;
+using ApointMed.Api.Features.Administration.Shared;
+using ApointMed.Api.Features.Administration.Users.CreateUser;
+using ApointMed.Api.Features.Administration.Users.GetUser;
+using ApointMed.Api.Features.Administration.Users.ListUsers;
+using ApointMed.Api.Features.Administration.Users.UpdateUser;
 using ApointMed.Api.Features.Authentication.ForgotPassword;
 using ApointMed.Api.Features.Authentication.GetCurrentUser;
 using ApointMed.Api.Features.Authentication.Login;
@@ -44,6 +55,7 @@ using ApointMed.Api.Features.Bookings.GetBookings;
 using ApointMed.Api.Features.Bookings.MarkNoShow;
 using ApointMed.Api.Features.Bookings.Shared;
 using ApointMed.Api.Features.Bookings.UpdateBooking;
+using ApointMed.Api.Features.Clinic.GetClinicTimeZone;
 using ApointMed.Api.Features.Customers.CreateCustomer;
 using ApointMed.Api.Features.Customers.GetCustomer;
 using ApointMed.Api.Features.Customers.GetMyCustomerProfile;
@@ -177,6 +189,17 @@ builder.Services.AddScoped<IRequestHandler<CompleteBookingRequest, Result<Bookin
 builder.Services.AddScoped<IRequestHandler<MarkNoShowRequest, Result<BookingResponse>>, MarkNoShowHandler>();
 builder.Services.AddScoped<IRequestHandler<GetBookingByIdRequest, Result<BookingResponse>>, GetBookingByIdHandler>();
 builder.Services.AddScoped<IRequestHandler<GetBookingsRequest, Result<PagedResult<BookingResponse>>>, GetBookingsHandler>();
+builder.Services.AddScoped<IRequestHandler<ListUsersRequest, Result<PagedResult<UserResponse>>>, ListUsersHandler>();
+builder.Services.AddScoped<IRequestHandler<GetUserRequest, Result<UserResponse>>, GetUserHandler>();
+builder.Services.AddScoped<IRequestHandler<CreateUserRequest, Result<UserResponse>>, CreateUserHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateUserRequest, Result<UserResponse>>, UpdateUserHandler>();
+builder.Services.AddScoped<IRequestHandler<ListRolesRequest, Result<IReadOnlyList<RoleResponse>>>, ListRolesHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateRolePermissionsRequest, Result<RoleResponse>>, UpdateRolePermissionsHandler>();
+builder.Services.AddScoped<IRequestHandler<ListPermissionsRequest, Result<IReadOnlyList<PermissionResponse>>>, ListPermissionsHandler>();
+builder.Services.AddScoped<IRequestHandler<GetBookingPolicyRequest, Result<BookingPolicyResponse>>, GetBookingPolicyHandler>();
+builder.Services.AddScoped<IRequestHandler<UpdateBookingPolicyRequest, Result<BookingPolicyResponse>>, UpdateBookingPolicyHandler>();
+builder.Services.AddScoped<IRequestHandler<GetReportRequest, Result<ReportResponse>>, GetReportHandler>();
+builder.Services.AddScoped<IRequestHandler<GetClinicTimeZoneRequest, Result<ClinicTimeZoneResponse>>, GetClinicTimeZoneHandler>();
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<ExpirePendingBookingsWorker>();
@@ -188,8 +211,13 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
     if (corsOptions.AllowedOrigins.Length > 0)
     {
         policy.WithOrigins(corsOptions.AllowedOrigins)
-            .AllowAnyHeader()
-            .AllowAnyMethod()
+            .WithMethods("GET", "POST", "PUT", "DELETE")
+            .WithHeaders(
+                "Accept",
+                "Authorization",
+                "Content-Type",
+                "Idempotency-Key",
+                "X-CSRF-Token")
             .AllowCredentials();
     }
 }));

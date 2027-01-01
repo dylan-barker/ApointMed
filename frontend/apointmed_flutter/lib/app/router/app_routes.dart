@@ -20,6 +20,13 @@ abstract final class AppRoutes {
   static const String adminResources = '/admin/resources';
   static const String adminWorkingHours = '/admin/working-hours';
   static const String adminBookings = '/admin/bookings';
+  static const String adminUsers = '/admin/users';
+  static const String adminRoles = '/admin/roles';
+  static const String adminBookingPolicy = '/admin/booking-policy';
+  static const String adminHolidays = '/admin/holidays';
+  static const String adminBlockedPeriods = '/admin/blocked-periods';
+  static const String adminScheduleExceptions = '/admin/schedule-exceptions';
+  static const String adminReports = '/admin/reports';
 
   static String patientAppointment(String id) => '/patient/appointments/$id';
 

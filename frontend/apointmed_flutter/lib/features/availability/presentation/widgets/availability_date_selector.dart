@@ -22,27 +22,42 @@ class AvailabilityDateSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-    return SizedBox(
-      height: 124 * (scale < 1 ? 1 : scale),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: days.length,
-        separatorBuilder: (_, _) => SizedBox(width: tokens.space8),
-        itemBuilder: (context, index) {
-          final day = days[index];
-          final key = ClinicTime.dateKey(day);
-          final count = availableCounts[key] ?? 0;
-          final available = count > 0;
-          final selected = selectedDate == key;
-          return _DateChip(
-            day: day,
-            count: count,
-            available: available,
-            selected: selected,
-            onTap: available ? () => onSelected(key) : null,
+    final chips = [
+      for (final day in days)
+        Builder(
+          builder: (context) {
+            final key = ClinicTime.dateKey(day);
+            final count = availableCounts[key] ?? 0;
+            final available = count > 0;
+            return _DateChip(
+              day: day,
+              count: count,
+              available: available,
+              selected: selectedDate == key,
+              onTap: available ? () => onSelected(key) : null,
+            );
+          },
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth >= 600) {
+          return Wrap(
+            spacing: tokens.space8,
+            runSpacing: tokens.space8,
+            children: chips,
           );
-        },
-      ),
+        }
+        return SizedBox(
+          height: 124 * (scale < 1 ? 1 : scale),
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: chips.length,
+            separatorBuilder: (_, _) => SizedBox(width: tokens.space8),
+            itemBuilder: (context, index) => chips[index],
+          ),
+        );
+      },
     );
   }
 }

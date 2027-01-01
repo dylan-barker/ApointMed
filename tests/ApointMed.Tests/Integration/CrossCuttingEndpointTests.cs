@@ -39,6 +39,50 @@ public class CrossCuttingEndpointTests
     }
 
     [Fact]
+    public async Task Cors_PreflightAllowsOnlyConfiguredMethodsAndHeaders()
+    {
+        const string origin = "https://app.apointmed.test";
+        await using var factory = ApointMedApiFactory.WithConfiguration(new Dictionary<string, string?>
+        {
+            ["Cors:AllowedOrigins:0"] = origin,
+        });
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Options, "/api/auth/web/refresh");
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("Access-Control-Request-Method", "POST");
+        request.Headers.Add("Access-Control-Request-Headers", "Content-Type, X-CSRF-Token");
+
+        var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(origin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+        Assert.Equal("true", response.Headers.GetValues("Access-Control-Allow-Credentials").Single());
+        var methods = response.Headers.GetValues("Access-Control-Allow-Methods").Single();
+        Assert.Contains("POST", methods);
+        Assert.DoesNotContain("PATCH", methods, StringComparison.OrdinalIgnoreCase);
+        var headers = response.Headers.GetValues("Access-Control-Allow-Headers").Single();
+        Assert.Contains("X-CSRF-Token", headers, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("X-Evil", headers, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Cors_RejectsUnconfiguredOrigin()
+    {
+        const string origin = "https://app.apointmed.test";
+        await using var factory = ApointMedApiFactory.WithConfiguration(new Dictionary<string, string?>
+        {
+            ["Cors:AllowedOrigins:0"] = origin,
+        });
+        using var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/samples/greeting?name=Thandi");
+        request.Headers.Add("Origin", "https://evil.example");
+
+        var response = await client.SendAsync(request);
+
+        Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
+    }
+
+    [Fact]
     public async Task RateLimiter_ReturnsProblemDetailsWhenExceeded()
     {
         await using var factory = ApointMedApiFactory.WithConfiguration(new Dictionary<string, string?>

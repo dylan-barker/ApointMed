@@ -43,6 +43,7 @@ public static class AuthenticationServiceCollectionExtensions
         services.AddScoped<ICurrentUser, CurrentUser>();
         services.AddScoped<JwtTokenService>();
         services.AddScoped<IAuthSessionService, AuthSessionService>();
+        services.AddScoped<IWebAuthCookies, WebAuthCookies>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer();

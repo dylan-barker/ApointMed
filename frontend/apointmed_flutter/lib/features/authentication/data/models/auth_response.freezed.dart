@@ -304,7 +304,7 @@ as List<String>,
 /// @nodoc
 mixin _$AuthResponse {
 
- String get accessToken; String get tokenType; DateTime get accessTokenExpiresAtUtc; int get expiresIn; String get refreshToken; DateTime get refreshTokenExpiresAtUtc; AuthUserDto get user;
+ String get accessToken; String get tokenType; DateTime get accessTokenExpiresAtUtc; int get expiresIn; String? get refreshToken; DateTime? get refreshTokenExpiresAtUtc; AuthUserDto get user;
 /// Create a copy of AuthResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -342,7 +342,7 @@ abstract mixin class $AuthResponseCopyWith<$Res>  {
   factory $AuthResponseCopyWith(AuthResponse value, $Res Function(AuthResponse) _then) = _$AuthResponseCopyWithImpl;
 @useResult
 $Res call({
- String accessToken, String tokenType, DateTime accessTokenExpiresAtUtc, int expiresIn, String refreshToken, DateTime refreshTokenExpiresAtUtc, AuthUserDto user
+ String accessToken, String tokenType, DateTime accessTokenExpiresAtUtc, int expiresIn, String? refreshToken, DateTime? refreshTokenExpiresAtUtc, AuthUserDto user
 });
 
 
@@ -359,15 +359,15 @@ class _$AuthResponseCopyWithImpl<$Res>
 
 /// Create a copy of AuthResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? tokenType = null,Object? accessTokenExpiresAtUtc = null,Object? expiresIn = null,Object? refreshToken = null,Object? refreshTokenExpiresAtUtc = null,Object? user = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? tokenType = null,Object? accessTokenExpiresAtUtc = null,Object? expiresIn = null,Object? refreshToken = freezed,Object? refreshTokenExpiresAtUtc = freezed,Object? user = null,}) {
   return _then(AuthResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,tokenType: null == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
 as String,accessTokenExpiresAtUtc: null == accessTokenExpiresAtUtc ? _self.accessTokenExpiresAtUtc : accessTokenExpiresAtUtc // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
-as int,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
-as String,refreshTokenExpiresAtUtc: null == refreshTokenExpiresAtUtc ? _self.refreshTokenExpiresAtUtc : refreshTokenExpiresAtUtc // ignore: cast_nullable_to_non_nullable
-as DateTime,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as int,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshTokenExpiresAtUtc: freezed == refreshTokenExpiresAtUtc ? _self.refreshTokenExpiresAtUtc : refreshTokenExpiresAtUtc // ignore: cast_nullable_to_non_nullable
+as DateTime?,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as AuthUserDto,
   ));
 }
@@ -462,7 +462,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String tokenType,  DateTime accessTokenExpiresAtUtc,  int expiresIn,  String refreshToken,  DateTime refreshTokenExpiresAtUtc,  AuthUserDto user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String tokenType,  DateTime accessTokenExpiresAtUtc,  int expiresIn,  String? refreshToken,  DateTime? refreshTokenExpiresAtUtc,  AuthUserDto user)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthResponse() when $default != null:
 return $default(_that.accessToken,_that.tokenType,_that.accessTokenExpiresAtUtc,_that.expiresIn,_that.refreshToken,_that.refreshTokenExpiresAtUtc,_that.user);case _:
@@ -483,7 +483,7 @@ return $default(_that.accessToken,_that.tokenType,_that.accessTokenExpiresAtUtc,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String tokenType,  DateTime accessTokenExpiresAtUtc,  int expiresIn,  String refreshToken,  DateTime refreshTokenExpiresAtUtc,  AuthUserDto user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String tokenType,  DateTime accessTokenExpiresAtUtc,  int expiresIn,  String? refreshToken,  DateTime? refreshTokenExpiresAtUtc,  AuthUserDto user)  $default,) {final _that = this;
 switch (_that) {
 case _AuthResponse():
 return $default(_that.accessToken,_that.tokenType,_that.accessTokenExpiresAtUtc,_that.expiresIn,_that.refreshToken,_that.refreshTokenExpiresAtUtc,_that.user);case _:
@@ -503,7 +503,7 @@ return $default(_that.accessToken,_that.tokenType,_that.accessTokenExpiresAtUtc,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String tokenType,  DateTime accessTokenExpiresAtUtc,  int expiresIn,  String refreshToken,  DateTime refreshTokenExpiresAtUtc,  AuthUserDto user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String tokenType,  DateTime accessTokenExpiresAtUtc,  int expiresIn,  String? refreshToken,  DateTime? refreshTokenExpiresAtUtc,  AuthUserDto user)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthResponse() when $default != null:
 return $default(_that.accessToken,_that.tokenType,_that.accessTokenExpiresAtUtc,_that.expiresIn,_that.refreshToken,_that.refreshTokenExpiresAtUtc,_that.user);case _:
@@ -518,15 +518,15 @@ return $default(_that.accessToken,_that.tokenType,_that.accessTokenExpiresAtUtc,
 @JsonSerializable()
 
 class _AuthResponse implements AuthResponse {
-  const _AuthResponse({required this.accessToken, this.tokenType = 'Bearer', required this.accessTokenExpiresAtUtc, required this.expiresIn, required this.refreshToken, required this.refreshTokenExpiresAtUtc, required this.user});
+  const _AuthResponse({required this.accessToken, this.tokenType = 'Bearer', required this.accessTokenExpiresAtUtc, required this.expiresIn, this.refreshToken, this.refreshTokenExpiresAtUtc, required this.user});
   factory _AuthResponse.fromJson(Map<String, dynamic> json) => _$AuthResponseFromJson(json);
 
 @override final  String accessToken;
 @override@JsonKey() final  String tokenType;
 @override final  DateTime accessTokenExpiresAtUtc;
 @override final  int expiresIn;
-@override final  String refreshToken;
-@override final  DateTime refreshTokenExpiresAtUtc;
+@override final  String? refreshToken;
+@override final  DateTime? refreshTokenExpiresAtUtc;
 @override final  AuthUserDto user;
 
 /// Create a copy of AuthResponse
@@ -564,7 +564,7 @@ abstract mixin class _$AuthResponseCopyWith<$Res> implements $AuthResponseCopyWi
   factory _$AuthResponseCopyWith(_AuthResponse value, $Res Function(_AuthResponse) _then) = __$AuthResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String accessToken, String tokenType, DateTime accessTokenExpiresAtUtc, int expiresIn, String refreshToken, DateTime refreshTokenExpiresAtUtc, AuthUserDto user
+ String accessToken, String tokenType, DateTime accessTokenExpiresAtUtc, int expiresIn, String? refreshToken, DateTime? refreshTokenExpiresAtUtc, AuthUserDto user
 });
 
 
@@ -581,15 +581,15 @@ class __$AuthResponseCopyWithImpl<$Res>
 
 /// Create a copy of AuthResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? tokenType = null,Object? accessTokenExpiresAtUtc = null,Object? expiresIn = null,Object? refreshToken = null,Object? refreshTokenExpiresAtUtc = null,Object? user = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? tokenType = null,Object? accessTokenExpiresAtUtc = null,Object? expiresIn = null,Object? refreshToken = freezed,Object? refreshTokenExpiresAtUtc = freezed,Object? user = null,}) {
   return _then(_AuthResponse(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,tokenType: null == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
 as String,accessTokenExpiresAtUtc: null == accessTokenExpiresAtUtc ? _self.accessTokenExpiresAtUtc : accessTokenExpiresAtUtc // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
-as int,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
-as String,refreshTokenExpiresAtUtc: null == refreshTokenExpiresAtUtc ? _self.refreshTokenExpiresAtUtc : refreshTokenExpiresAtUtc // ignore: cast_nullable_to_non_nullable
-as DateTime,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as int,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshTokenExpiresAtUtc: freezed == refreshTokenExpiresAtUtc ? _self.refreshTokenExpiresAtUtc : refreshTokenExpiresAtUtc // ignore: cast_nullable_to_non_nullable
+as DateTime?,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as AuthUserDto,
   ));
 }

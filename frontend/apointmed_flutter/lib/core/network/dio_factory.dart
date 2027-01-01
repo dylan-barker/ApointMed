@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../app/config/app_config.dart';
 import 'redacted_log_interceptor.dart';
@@ -14,6 +15,7 @@ Dio createBaseDio(AppConfig config) {
         'Accept': 'application/json',
         'Content-Type': 'application/json',
       },
+      extra: kIsWeb ? const {'withCredentials': true} : null,
       responseType: ResponseType.json,
     ),
   );

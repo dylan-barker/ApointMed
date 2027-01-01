@@ -5,14 +5,19 @@ import 'models/auth_response.dart';
 import 'models/current_user.dart';
 
 class AuthApi {
-  AuthApi({required this.publicClient, required this.authorizedClient});
+  AuthApi({
+    required this.publicClient,
+    required this.authorizedClient,
+    this.useWebAuth = false,
+  });
 
   final ApiClient publicClient;
   final ApiClient authorizedClient;
+  final bool useWebAuth;
 
   Future<AuthResponse> login(LoginRequest request) {
     return publicClient.post<AuthResponse>(
-      '/api/auth/login',
+      useWebAuth ? '/api/auth/web/login' : '/api/auth/login',
       data: request.toJson(),
       decoder: (data) => AuthResponse.fromJson(_decodeMap(data)),
     );
@@ -20,13 +25,21 @@ class AuthApi {
 
   Future<AuthResponse> register(RegisterRequest request) {
     return publicClient.post<AuthResponse>(
-      '/api/auth/register',
+      useWebAuth ? '/api/auth/web/register' : '/api/auth/register',
       data: request.toJson(),
       decoder: (data) => AuthResponse.fromJson(_decodeMap(data)),
     );
   }
 
-  Future<void> logout(String refreshToken) {
+  Future<void> logout(String refreshToken, {String? csrfToken}) {
+    if (useWebAuth) {
+      return authorizedClient.post<void>(
+        '/api/auth/web/logout',
+        headers: csrfToken == null ? null : {'X-CSRF-Token': csrfToken},
+        decoder: (_) {},
+      );
+    }
+
     return authorizedClient.post<void>(
       '/api/auth/logout',
       data: LogoutRequest(refreshToken: refreshToken).toJson(),

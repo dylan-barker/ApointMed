@@ -20,7 +20,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final response = await api.login(
       LoginRequest(email: email.trim(), password: password),
     );
-    await session.saveTokens(response);
+    await session.saveTokens(response, resetCsrf: true);
     return AuthMapper.fromAuthUser(response.user);
   }
 
@@ -41,16 +41,17 @@ class AuthRepositoryImpl implements AuthRepository {
         privacyConsent: privacyConsent,
       ),
     );
-    await session.saveTokens(response);
+    await session.saveTokens(response, resetCsrf: true);
     return AuthMapper.fromAuthUser(response.user);
   }
 
   @override
   Future<void> logout() async {
     final tokens = await session.readTokens();
-    if (tokens != null) {
+    if (tokens != null || session.useWebCookies) {
       try {
-        await api.logout(tokens.refreshToken);
+        final csrfToken = await session.getCsrfToken();
+        await api.logout(tokens?.refreshToken ?? '', csrfToken: csrfToken);
       } on ApiException {
         // The local session is cleared even when the server cannot be reached.
       }
@@ -61,7 +62,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<AppUser?> restoreSession() async {
     final tokens = await session.readTokens();
-    if (tokens == null) {
+    if (tokens == null && !session.useWebCookies) {
       return null;
     }
 

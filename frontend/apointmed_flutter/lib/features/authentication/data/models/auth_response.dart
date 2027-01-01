@@ -24,8 +24,8 @@ abstract class AuthResponse with _$AuthResponse {
     @Default('Bearer') String tokenType,
     required DateTime accessTokenExpiresAtUtc,
     required int expiresIn,
-    required String refreshToken,
-    required DateTime refreshTokenExpiresAtUtc,
+    String? refreshToken,
+    DateTime? refreshTokenExpiresAtUtc,
     required AuthUserDto user,
   }) = _AuthResponse;
 

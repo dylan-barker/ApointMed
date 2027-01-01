@@ -5,8 +5,8 @@ public sealed record AuthResponse(
     string TokenType,
     DateTime AccessTokenExpiresAtUtc,
     int ExpiresIn,
-    string RefreshToken,
-    DateTime RefreshTokenExpiresAtUtc,
+    string? RefreshToken,
+    DateTime? RefreshTokenExpiresAtUtc,
     AuthUserResponse User);
 
 public sealed record AuthUserResponse(

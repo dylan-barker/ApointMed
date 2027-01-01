@@ -4,10 +4,17 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/app_state_widgets.dart';
 import '../../features/administration/presentation/admin_bookings_screen.dart';
+import '../../features/administration/presentation/admin_blocked_periods_screen.dart';
+import '../../features/administration/presentation/admin_booking_policy_screen.dart';
 import '../../features/administration/presentation/admin_doctors_screen.dart';
+import '../../features/administration/presentation/admin_holidays_screen.dart';
 import '../../features/administration/presentation/admin_overview_screen.dart';
 import '../../features/administration/presentation/admin_resources_screen.dart';
+import '../../features/administration/presentation/admin_reports_screen.dart';
+import '../../features/administration/presentation/admin_roles_screen.dart';
+import '../../features/administration/presentation/admin_schedule_exceptions_screen.dart';
 import '../../features/administration/presentation/admin_services_screen.dart';
+import '../../features/administration/presentation/admin_users_screen.dart';
 import '../../features/administration/presentation/admin_working_hours_screen.dart';
 import '../../features/authentication/presentation/auth_controller.dart';
 import '../../features/authentication/presentation/auth_state.dart';
@@ -98,6 +105,34 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.adminBookings,
         builder: (context, state) => const AdminBookingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminUsers,
+        builder: (context, state) => const AdminUsersScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminRoles,
+        builder: (context, state) => const AdminRolesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminBookingPolicy,
+        builder: (context, state) => const AdminBookingPolicyScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminHolidays,
+        builder: (context, state) => const AdminHolidaysScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminBlockedPeriods,
+        builder: (context, state) => const AdminBlockedPeriodsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminScheduleExceptions,
+        builder: (context, state) => const AdminScheduleExceptionsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminReports,
+        builder: (context, state) => const AdminReportsScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>

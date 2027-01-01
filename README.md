@@ -82,6 +82,12 @@ Authentication endpoints live under `/api/auth`: `register`, `login`, `refresh`,
 `reset-password` and `me`. Refresh tokens are stored hashed, rotate on use, and the whole token family is revoked
 when a previously used token is replayed, when logout is called, or when a password is reset.
 
+The browser app uses `/api/auth/web/register`, `/api/auth/web/login`, `/api/auth/web/refresh`,
+`/api/auth/web/logout` and `/api/auth/web/csrf`. Refresh and CSRF cookies are HttpOnly, Secure and
+SameSite=Strict, and the access token stays in memory only. Refresh and logout requests send the
+`X-CSRF-Token` header. CORS accepts only configured origins, the allowed methods and explicit request
+headers.
+
 Appointment times are shown in the clinic time zone returned by `GET /api/clinic/time-zone`
 (`{ "timeZoneId": "Africa/Johannesburg" }`). The Flutter app converts booking timestamps to that zone.
 
@@ -90,6 +96,10 @@ Profile and clinic setup endpoints live under `/api/customers` (`/me` for the si
 Patients can only view or update their own customer profile, and responses omit administrative fields
 for non-administrators. Access to and changes of customer data are recorded in `AuditLogs` with the
 acting user, correlation ID and old/new values.
+
+Administrators with `reports.read` can fetch aggregate operational figures from
+`GET /api/admin/reports?from=YYYY-MM-DD&to=YYYY-MM-DD`. The response includes bookings by status,
+doctor and service, cancellation and no-show rates, and doctor utilisation, without patient details.
 
 Migrations can also be applied manually:
 
@@ -124,6 +134,9 @@ cd frontend/apointmed_flutter
 flutter pub get
 flutter run --dart-define-from-file=config/dev.json
 ```
+
+For the browser app, run with `-d chrome --web-port 8080` so the origin matches the development CORS
+configuration.
 
 Build-time configuration lives in `config/`:
 

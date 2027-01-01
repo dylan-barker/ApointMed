@@ -13,6 +13,18 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 }
 
 void main() {
+  testWidgets('desktop sign-in fits the wide layout', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pumpTestApp(tester, authRepository: FakeAuthRepository());
+
+    expect(find.text('Sign in'), findsWidgets);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('login signs in and lands on the role home', (tester) async {
     final repository = FakeAuthRepository(
       loginUser: testUser(

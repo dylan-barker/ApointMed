@@ -127,41 +127,65 @@ class _DoctorStepState extends ConsumerState<_DoctorStep> {
             padding: EdgeInsets.all(tokens.space16),
             children: [
               AppResponsiveFrame(
-                child: TextField(
-                  decoration: const InputDecoration(
-                    labelText: 'Search doctors or specialties',
-                    prefixIcon: Icon(Icons.search),
-                  ),
-                  onChanged: (value) => setState(() => _search = value),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextField(
+                      decoration: const InputDecoration(
+                        labelText: 'Search doctors or specialties',
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                      onChanged: (value) => setState(() => _search = value),
+                    ),
+                    SizedBox(height: tokens.space16),
+                    if (visible.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 48),
+                        child: AppEmptyState(
+                          icon: Icons.medical_services_outlined,
+                          title: 'No doctors found',
+                          message: 'Try a different name or specialty.',
+                        ),
+                      )
+                    else
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final columns = constraints.maxWidth >= 1024
+                              ? 3
+                              : constraints.maxWidth >= 600
+                              ? 2
+                              : 1;
+                          final spacing = tokens.space16;
+                          final cardWidth =
+                              (constraints.maxWidth - spacing * (columns - 1)) /
+                              columns;
+                          return Wrap(
+                            spacing: spacing,
+                            runSpacing: spacing,
+                            children: [
+                              for (final doctor in visible)
+                                SizedBox(
+                                  width: cardWidth,
+                                  child: DoctorCard(
+                                    doctor: doctor,
+                                    trailing: Icon(
+                                      Icons.chevron_right,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                                    onTap: () => ref
+                                        .read(bookingFlowProvider.notifier)
+                                        .selectDoctor(doctor),
+                                  ),
+                                ),
+                            ],
+                          );
+                        },
+                      ),
+                  ],
                 ),
               ),
-              SizedBox(height: tokens.space16),
-              if (visible.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.only(top: 48),
-                  child: AppEmptyState(
-                    icon: Icons.medical_services_outlined,
-                    title: 'No doctors found',
-                    message: 'Try a different name or specialty.',
-                  ),
-                )
-              else
-                for (final doctor in visible)
-                  Padding(
-                    padding: EdgeInsets.only(bottom: tokens.space12),
-                    child: AppResponsiveFrame(
-                      child: DoctorCard(
-                        doctor: doctor,
-                        trailing: Icon(
-                          Icons.chevron_right,
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                        onTap: () => ref
-                            .read(bookingFlowProvider.notifier)
-                            .selectDoctor(doctor),
-                      ),
-                    ),
-                  ),
             ],
           ),
         );
@@ -290,34 +314,64 @@ class _DateStep extends ConsumerWidget {
               for (final date in available.dates)
                 date.date: date.availableSlotCount,
             };
+            final selector = Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('Choose a date', style: theme.textTheme.titleLarge),
+                SizedBox(height: tokens.space8),
+                Text(
+                  ClinicTime.timeZoneName(timeZoneId),
+                  style: theme.textTheme.bodySmall,
+                ),
+                SizedBox(height: tokens.space16),
+                AvailabilityDateSelector(
+                  days: days,
+                  availableCounts: counts,
+                  selectedDate: flow.date,
+                  onSelected: (date) =>
+                      ref.read(bookingFlowProvider.notifier).selectDate(date),
+                ),
+                SizedBox(height: tokens.space16),
+                Text(
+                  'Dates without available times are unavailable and '
+                  'cannot be selected.',
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            );
+            final summary = _BookingSummary(
+              flow: flow,
+              dateLabel: flow.date == null
+                  ? null
+                  : ClinicTime.longDate(
+                      ClinicTime.atLocalDate(flow.date!, timeZoneId),
+                    ),
+              timeZoneId: timeZoneId,
+            );
             return SingleChildScrollView(
               padding: EdgeInsets.all(tokens.space16),
               child: AppResponsiveFrame(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Choose a date', style: theme.textTheme.titleLarge),
-                    SizedBox(height: tokens.space8),
-                    Text(
-                      ClinicTime.timeZoneName(timeZoneId),
-                      style: theme.textTheme.bodySmall,
-                    ),
-                    SizedBox(height: tokens.space16),
-                    AvailabilityDateSelector(
-                      days: days,
-                      availableCounts: counts,
-                      selectedDate: flow.date,
-                      onSelected: (date) => ref
-                          .read(bookingFlowProvider.notifier)
-                          .selectDate(date),
-                    ),
-                    SizedBox(height: tokens.space16),
-                    Text(
-                      'Dates without available times are unavailable and '
-                      'cannot be selected.',
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ],
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth < 600) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          selector,
+                          SizedBox(height: tokens.space24),
+                          summary,
+                        ],
+                      );
+                    }
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(flex: 3, child: selector),
+                        SizedBox(width: tokens.space24),
+                        Expanded(flex: 2, child: summary),
+                      ],
+                    );
+                  },
                 ),
               ),
             );
@@ -356,45 +410,70 @@ class _TimeStep extends ConsumerWidget {
         final dateLabel = ClinicTime.longDate(
           ClinicTime.atLocalDate(flow.date!, timeZoneId),
         );
+        final slotSection = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('Choose a time', style: theme.textTheme.titleLarge),
+            SizedBox(height: tokens.space8),
+            Text(dateLabel, style: theme.textTheme.titleMedium),
+            SizedBox(height: tokens.space4),
+            Text(
+              ClinicTime.timeZoneName(timeZoneId),
+              style: theme.textTheme.bodySmall,
+            ),
+            if (flow.error != null) ...[
+              SizedBox(height: tokens.space16),
+              AppErrorBanner(message: flow.error!),
+            ],
+            SizedBox(height: tokens.space16),
+            slots.when(
+              loading: () =>
+                  const AppLoadingIndicator(label: 'Loading available times'),
+              error: (error, _) => AppErrorState(
+                message: error is ApiException
+                    ? error.message
+                    : "We couldn't load available times. Try again.",
+                onRetry: () => ref.invalidate(availabilitySlotsProvider(query)),
+              ),
+              data: (result) => TimeSlotSelector(
+                slots: result.slots,
+                selectedStartUtc: flow.slot?.startDateTimeUtc,
+                dateLabel: dateLabel,
+                onSelected: (slot) =>
+                    ref.read(bookingFlowProvider.notifier).selectSlot(slot),
+              ),
+            ),
+          ],
+        );
+        final summary = _BookingSummary(
+          flow: flow,
+          dateLabel: dateLabel,
+          timeZoneId: timeZoneId,
+        );
         return SingleChildScrollView(
           padding: EdgeInsets.all(tokens.space16),
           child: AppResponsiveFrame(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Choose a time', style: theme.textTheme.titleLarge),
-                SizedBox(height: tokens.space8),
-                Text(dateLabel, style: theme.textTheme.titleMedium),
-                SizedBox(height: tokens.space4),
-                Text(
-                  ClinicTime.timeZoneName(timeZoneId),
-                  style: theme.textTheme.bodySmall,
-                ),
-                if (flow.error != null) ...[
-                  SizedBox(height: tokens.space16),
-                  AppErrorBanner(message: flow.error!),
-                ],
-                SizedBox(height: tokens.space16),
-                slots.when(
-                  loading: () => const AppLoadingIndicator(
-                    label: 'Loading available times',
-                  ),
-                  error: (error, _) => AppErrorState(
-                    message: error is ApiException
-                        ? error.message
-                        : "We couldn't load available times. Try again.",
-                    onRetry: () =>
-                        ref.invalidate(availabilitySlotsProvider(query)),
-                  ),
-                  data: (result) => TimeSlotSelector(
-                    slots: result.slots,
-                    selectedStartUtc: flow.slot?.startDateTimeUtc,
-                    dateLabel: dateLabel,
-                    onSelected: (slot) =>
-                        ref.read(bookingFlowProvider.notifier).selectSlot(slot),
-                  ),
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 600) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      slotSection,
+                      SizedBox(height: tokens.space24),
+                      summary,
+                    ],
+                  );
+                }
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 3, child: slotSection),
+                    SizedBox(width: tokens.space24),
+                    Expanded(flex: 2, child: summary),
+                  ],
+                );
+              },
             ),
           ),
         );
@@ -522,6 +601,37 @@ class _DetailRow extends StatelessWidget {
             ),
           ),
           Expanded(child: Text(value, style: theme.textTheme.bodyMedium)),
+        ],
+      ),
+    );
+  }
+}
+
+class _BookingSummary extends StatelessWidget {
+  const _BookingSummary({required this.flow, this.dateLabel, this.timeZoneId});
+
+  final BookingFlowState flow;
+  final String? dateLabel;
+  final String? timeZoneId;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Booking summary', style: theme.textTheme.titleMedium),
+          SizedBox(height: tokens.space16),
+          _DetailRow(label: 'Doctor', value: flow.doctor!.fullName),
+          _DetailRow(label: 'Service', value: flow.service!.name),
+          if (dateLabel != null) _DetailRow(label: 'Date', value: dateLabel!),
+          if (timeZoneId != null)
+            Text(
+              ClinicTime.timeZoneName(timeZoneId!),
+              style: theme.textTheme.bodySmall,
+            ),
         ],
       ),
     );

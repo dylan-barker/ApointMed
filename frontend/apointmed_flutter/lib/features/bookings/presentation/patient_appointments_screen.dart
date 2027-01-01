@@ -4,15 +4,20 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../core/constants/app_breakpoints.dart';
 import '../../../core/errors/api_exception.dart';
+import '../../../core/utils/clinic_time.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_responsive_frame.dart';
 import '../../../core/widgets/app_state_widgets.dart';
 import '../../clinic/data/clinic_directory_provider.dart';
 import '../../clinic/data/clinic_providers.dart';
+import '../../clinic/domain/clinic_directory.dart';
 import '../data/booking_providers.dart';
 import '../domain/booking.dart';
 import 'widgets/appointment_card.dart';
+import 'widgets/status_badge.dart';
 
 class PatientAppointmentsScreen extends StatelessWidget {
   const PatientAppointmentsScreen({super.key});
@@ -43,14 +48,22 @@ class PatientAppointmentsScreen extends StatelessWidget {
   }
 }
 
-class _BookingsTab extends ConsumerWidget {
+class _BookingsTab extends ConsumerStatefulWidget {
   const _BookingsTab({required this.scope});
 
   final BookingScope scope;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_BookingsTab> createState() => _BookingsTabState();
+}
+
+class _BookingsTabState extends ConsumerState<_BookingsTab> {
+  String? _selectedId;
+
+  @override
+  Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final scope = widget.scope;
     final provider = scope == BookingScope.upcoming
         ? patientUpcomingBookingsProvider
         : patientPastBookingsProvider;
@@ -96,6 +109,47 @@ class _BookingsTab extends ConsumerWidget {
       );
     }
 
+    if (WindowSize.of(context) == WindowSize.desktop) {
+      final selected = items.firstWhere(
+        (booking) => booking.id == _selectedId,
+        orElse: () => items.first,
+      );
+      return ListView(
+        padding: EdgeInsets.all(tokens.space16),
+        children: [
+          AppResponsiveFrame(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: _AppointmentsTable(
+                    items: items,
+                    selectedId: selected.id,
+                    timeZoneId: timeZoneId,
+                    directory: directoryValue,
+                    onSelected: (booking) =>
+                        setState(() => _selectedId = booking.id),
+                  ),
+                ),
+                SizedBox(width: tokens.space24),
+                Expanded(
+                  flex: 2,
+                  child: _AppointmentDetailsPanel(
+                    booking: selected,
+                    timeZoneId: timeZoneId,
+                    directory: directoryValue,
+                    onOpen: () =>
+                        context.push(AppRoutes.patientAppointment(selected.id)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+
     return ListView.separated(
       padding: EdgeInsets.all(tokens.space16),
       itemCount: items.length,
@@ -112,6 +166,163 @@ class _BookingsTab extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _AppointmentsTable extends StatelessWidget {
+  const _AppointmentsTable({
+    required this.items,
+    required this.selectedId,
+    required this.timeZoneId,
+    required this.directory,
+    required this.onSelected,
+  });
+
+  final List<Booking> items;
+  final String selectedId;
+  final String timeZoneId;
+  final ClinicDirectory directory;
+  final ValueChanged<Booking> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return AppCard(
+      padding: EdgeInsets.all(tokens.space8),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          showCheckboxColumn: false,
+          columnSpacing: tokens.space24,
+          horizontalMargin: tokens.space8,
+          columns: const [
+            DataColumn(label: Text('Date')),
+            DataColumn(label: Text('Time')),
+            DataColumn(label: Text('Doctor')),
+            DataColumn(label: Text('Service')),
+            DataColumn(label: Text('Status')),
+          ],
+          rows: [
+            for (final booking in items)
+              DataRow(
+                selected: booking.id == selectedId,
+                onSelectChanged: (_) => onSelected(booking),
+                cells: [
+                  DataCell(
+                    Text(
+                      ClinicTime.date(
+                        ClinicTime.fromUtc(
+                          booking.startDateTimeUtc,
+                          timeZoneId,
+                        ),
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      ClinicTime.time(
+                        ClinicTime.fromUtc(
+                          booking.startDateTimeUtc,
+                          timeZoneId,
+                        ),
+                      ),
+                    ),
+                  ),
+                  DataCell(Text(directory.doctorName(booking.doctorId))),
+                  DataCell(Text(directory.serviceName(booking.serviceId))),
+                  DataCell(BookingStatusBadge(booking: booking)),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AppointmentDetailsPanel extends StatelessWidget {
+  const _AppointmentDetailsPanel({
+    required this.booking,
+    required this.timeZoneId,
+    required this.directory,
+    required this.onOpen,
+  });
+
+  final Booking booking;
+  final String timeZoneId;
+  final ClinicDirectory directory;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+    final local = ClinicTime.fromUtc(booking.startDateTimeUtc, timeZoneId);
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Appointment details', style: theme.textTheme.titleLarge),
+          SizedBox(height: tokens.space12),
+          BookingStatusBadge(booking: booking),
+          SizedBox(height: tokens.space16),
+          _DetailLine(
+            label: 'Doctor',
+            value: directory.doctorName(booking.doctorId),
+          ),
+          _DetailLine(
+            label: 'Service',
+            value: directory.serviceName(booking.serviceId),
+          ),
+          _DetailLine(
+            label: 'When',
+            value: '${ClinicTime.longDate(local)}, ${ClinicTime.time(local)}',
+          ),
+          _DetailLine(
+            label: 'Price',
+            value: 'R ${booking.priceAtBooking.toStringAsFixed(2)}',
+          ),
+          if (booking.notes != null && booking.notes!.isNotEmpty)
+            _DetailLine(label: 'Notes', value: booking.notes!),
+          SizedBox(height: tokens.space16),
+          AppButton(
+            label: 'Open details',
+            variant: AppButtonVariant.secondary,
+            onPressed: onOpen,
+            expand: true,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+    return Padding(
+      padding: EdgeInsets.only(bottom: tokens.space12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(height: tokens.space4),
+          Text(value, style: theme.textTheme.bodyLarge),
+        ],
+      ),
     );
   }
 }
