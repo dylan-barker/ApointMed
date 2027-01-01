@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_tokens.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_responsive_frame.dart';
 import '../../authentication/presentation/auth_controller.dart';
 
@@ -29,16 +32,94 @@ class AdminOverviewScreen extends ConsumerWidget {
               ),
             ),
             SizedBox(height: tokens.space24),
-            Text('Nothing needs attention', style: theme.textTheme.titleLarge),
-            SizedBox(height: tokens.space8),
-            Text(
-              'Management screens for doctors, services, resources and '
-              'bookings will appear here.',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+            Wrap(
+              spacing: tokens.space16,
+              runSpacing: tokens.space16,
+              children: [
+                _AdminMenuCard(
+                  title: 'Doctors',
+                  description: 'Add doctors and link their specialties.',
+                  icon: Icons.medical_services_outlined,
+                  onTap: () => context.push(AppRoutes.adminDoctors),
+                ),
+                _AdminMenuCard(
+                  title: 'Services',
+                  description: 'Set durations, prices and requirements.',
+                  icon: Icons.list_alt_outlined,
+                  onTap: () => context.push(AppRoutes.adminServices),
+                ),
+                _AdminMenuCard(
+                  title: 'Resources',
+                  description: 'Rooms, equipment and their capacity.',
+                  icon: Icons.meeting_room_outlined,
+                  onTap: () => context.push(AppRoutes.adminResources),
+                ),
+                _AdminMenuCard(
+                  title: 'Working hours',
+                  description: 'Set when each doctor works.',
+                  icon: Icons.schedule_outlined,
+                  onTap: () => context.push(AppRoutes.adminWorkingHours),
+                ),
+                _AdminMenuCard(
+                  title: 'Bookings',
+                  description: 'Review and manage appointments.',
+                  icon: Icons.event_note_outlined,
+                  onTap: () => context.push(AppRoutes.adminBookings),
+                ),
+              ],
             ),
             SizedBox(height: tokens.space32),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AdminMenuCard extends StatelessWidget {
+  const _AdminMenuCard({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final String description;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+    final width = MediaQuery.sizeOf(context).width;
+    return SizedBox(
+      width: width >= 600 ? 320 : double.infinity,
+      child: AppCard(
+        onTap: onTap,
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: theme.colorScheme.primary,
+              size: tokens.iconLarge,
+            ),
+            SizedBox(width: tokens.space16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: theme.textTheme.titleMedium),
+                  SizedBox(height: tokens.space4),
+                  Text(description, style: theme.textTheme.bodySmall),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ],
         ),
       ),

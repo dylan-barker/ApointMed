@@ -82,6 +82,9 @@ Authentication endpoints live under `/api/auth`: `register`, `login`, `refresh`,
 `reset-password` and `me`. Refresh tokens are stored hashed, rotate on use, and the whole token family is revoked
 when a previously used token is replayed, when logout is called, or when a password is reset.
 
+Appointment times are shown in the clinic time zone returned by `GET /api/clinic/time-zone`
+(`{ "timeZoneId": "Africa/Johannesburg" }`). The Flutter app converts booking timestamps to that zone.
+
 Profile and clinic setup endpoints live under `/api/customers` (`/me` for the signed-in patient),
 `/api/doctors`, `/api/specialties`, `/api/services`, `/api/resource-types` and `/api/resources`.
 Patients can only view or update their own customer profile, and responses omit administrative fields
@@ -131,13 +134,6 @@ Build-time configuration lives in `config/`:
 | Production | `config/production.json` | Replace with the real production URL |
 
 On the Android emulator, use `http://10.0.2.2:5080` for the dev `API_BASE_URL`.
-
-## Continuous integration
-
-`.github/workflows/ci.yml` runs on pushes to `main` and pull requests:
-
-- Backend: restore, build, `dotnet format --verify-no-changes`, test (integration tests use Testcontainers, so Docker must be available)
-- Frontend: `flutter pub get`, `dart format --output=none --set-exit-if-changed .`, `flutter analyze`, `flutter test`
 
 ## Documentation
 

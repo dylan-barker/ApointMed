@@ -4,6 +4,8 @@ import 'package:apointmed_flutter/app/app.dart';
 import 'package:apointmed_flutter/app/config/app_config.dart';
 import 'package:apointmed_flutter/app/config/config_provider.dart';
 import 'package:apointmed_flutter/app/theme/theme_mode_controller.dart';
+import 'package:apointmed_flutter/core/network/api_client.dart';
+import 'package:apointmed_flutter/core/network/dio_factory.dart';
 import 'package:apointmed_flutter/core/services/deep_link_provider.dart';
 import 'package:apointmed_flutter/core/services/deep_link_service.dart';
 import 'package:apointmed_flutter/core/storage/settings_store.dart';
@@ -12,6 +14,9 @@ import 'package:apointmed_flutter/features/authentication/domain/auth_repository
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_clinic_backend.dart';
+import 'fake_http_adapter.dart';
 
 final AppConfig testConfig = AppConfig(
   environment: AppEnvironment.dev,
@@ -55,12 +60,17 @@ Future<void> pumpTestApp(
   Stream<void>? sessionExpired,
   DeepLinkService? deepLinks,
   SettingsStore? settingsStore,
+  FakeClinicBackend? clinicBackend,
 }) async {
+  final backend = clinicBackend ?? FakeClinicBackend();
+  final dio = createBaseDio(testConfig)
+    ..httpClientAdapter = FakeHttpAdapter(backend.handle);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         appConfigProvider.overrideWithValue(testConfig),
         authRepositoryProvider.overrideWithValue(authRepository),
+        authorizedApiClientProvider.overrideWithValue(ApiClient(dio)),
         sessionExpiredStreamProvider.overrideWithValue(
           sessionExpired ?? const Stream<void>.empty(),
         ),

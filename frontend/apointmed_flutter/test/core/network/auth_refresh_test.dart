@@ -127,8 +127,14 @@ void main() {
     final second = harness.authorizedDio.get<dynamic>('/api/patient/me');
 
     // Both requests reach the interceptor and wait for the same refresh.
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    while ((harness.publicAdapter.requests.isEmpty ||
+            harness.authorizedAdapter.requests.length < 2) &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
     expect(harness.publicAdapter.requests, hasLength(1));
+    expect(harness.authorizedAdapter.requests, hasLength(2));
 
     refreshCompleter.complete(jsonResponse(_refreshPayload('new-access')));
     final responses = await Future.wait([first, second]);

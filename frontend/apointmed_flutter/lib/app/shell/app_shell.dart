@@ -35,8 +35,14 @@ List<ShellDestination> destinationsForRole(AppRole role) {
         selectedIcon: Icons.home,
       ),
       ShellDestination(
-        path: AppRoutes.patientAccount,
-        label: 'Account',
+        path: AppRoutes.patientAppointments,
+        label: 'Appointments',
+        icon: Icons.event_note_outlined,
+        selectedIcon: Icons.event_note,
+      ),
+      ShellDestination(
+        path: AppRoutes.patientProfile,
+        label: 'Profile',
         icon: Icons.person_outline,
         selectedIcon: Icons.person,
       ),

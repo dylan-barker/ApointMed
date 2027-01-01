@@ -13,6 +13,7 @@ class ApiClient {
   Future<T> get<T>(
     String path, {
     Map<String, dynamic>? queryParameters,
+    Map<String, Object?>? headers,
     CancelToken? cancelToken,
     required T Function(dynamic data) decoder,
   }) {
@@ -20,6 +21,7 @@ class ApiClient {
       () => _dio.get<dynamic>(
         path,
         queryParameters: queryParameters,
+        options: headers == null ? null : Options(headers: headers),
         cancelToken: cancelToken,
       ),
       decoder,
@@ -29,11 +31,17 @@ class ApiClient {
   Future<T> post<T>(
     String path, {
     Object? data,
+    Map<String, Object?>? headers,
     CancelToken? cancelToken,
     required T Function(dynamic data) decoder,
   }) {
     return _send(
-      () => _dio.post<dynamic>(path, data: data, cancelToken: cancelToken),
+      () => _dio.post<dynamic>(
+        path,
+        data: data,
+        options: headers == null ? null : Options(headers: headers),
+        cancelToken: cancelToken,
+      ),
       decoder,
     );
   }
@@ -41,11 +49,17 @@ class ApiClient {
   Future<T> put<T>(
     String path, {
     Object? data,
+    Map<String, Object?>? headers,
     CancelToken? cancelToken,
     required T Function(dynamic data) decoder,
   }) {
     return _send(
-      () => _dio.put<dynamic>(path, data: data, cancelToken: cancelToken),
+      () => _dio.put<dynamic>(
+        path,
+        data: data,
+        options: headers == null ? null : Options(headers: headers),
+        cancelToken: cancelToken,
+      ),
       decoder,
     );
   }

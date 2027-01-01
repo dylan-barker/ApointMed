@@ -3,7 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/app_state_widgets.dart';
+import '../../features/administration/presentation/admin_bookings_screen.dart';
+import '../../features/administration/presentation/admin_doctors_screen.dart';
 import '../../features/administration/presentation/admin_overview_screen.dart';
+import '../../features/administration/presentation/admin_resources_screen.dart';
+import '../../features/administration/presentation/admin_services_screen.dart';
+import '../../features/administration/presentation/admin_working_hours_screen.dart';
 import '../../features/authentication/presentation/auth_controller.dart';
 import '../../features/authentication/presentation/auth_state.dart';
 import '../../features/authentication/presentation/screens/account_screen.dart';
@@ -13,7 +18,12 @@ import '../../features/authentication/presentation/screens/register_screen.dart'
 import '../../features/authentication/presentation/screens/reset_password_screen.dart';
 import '../../features/authentication/presentation/screens/splash_screen.dart';
 import '../../features/bookings/presentation/doctor_schedule_screen.dart';
+import '../../features/bookings/presentation/booking_detail_screen.dart';
+import '../../features/bookings/presentation/booking_flow_screen.dart';
+import '../../features/bookings/presentation/patient_appointments_screen.dart';
 import '../../features/bookings/presentation/patient_home_screen.dart';
+import '../../features/bookings/presentation/reschedule_booking_screen.dart';
+import '../../features/customers/presentation/patient_profile_screen.dart';
 import '../shell/app_shell.dart';
 import 'app_routes.dart';
 import 'auth_redirect.dart';
@@ -55,6 +65,40 @@ final routerProvider = Provider<GoRouter>((ref) {
           token: state.uri.queryParameters['token'],
         ),
       ),
+      GoRoute(
+        path: AppRoutes.patientBook,
+        builder: (context, state) => const BookingFlowScreen(),
+      ),
+      GoRoute(
+        path: '/patient/appointments/:id',
+        builder: (context, state) =>
+            BookingDetailScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/patient/appointments/:id/reschedule',
+        builder: (context, state) =>
+            RescheduleBookingScreen(bookingId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.adminDoctors,
+        builder: (context, state) => const AdminDoctorsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminServices,
+        builder: (context, state) => const AdminServicesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminResources,
+        builder: (context, state) => const AdminResourcesScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminWorkingHours,
+        builder: (context, state) => const AdminWorkingHoursScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminBookings,
+        builder: (context, state) => const AdminBookingsScreen(),
+      ),
       ShellRoute(
         builder: (context, state, child) =>
             AppShell(location: state.uri.path, child: child),
@@ -64,8 +108,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const PatientHomeScreen(),
             routes: [
               GoRoute(
-                path: 'account',
-                builder: (context, state) => const AccountScreen(),
+                path: 'appointments',
+                builder: (context, state) => const PatientAppointmentsScreen(),
+              ),
+              GoRoute(
+                path: 'profile',
+                builder: (context, state) => const PatientProfileScreen(),
               ),
             ],
           ),

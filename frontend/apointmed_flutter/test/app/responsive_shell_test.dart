@@ -72,53 +72,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'mobile account tab shows profile and signs out after confirmation',
-    (tester) async {
-      _setSurface(tester, const Size(400, 800));
-      final repository = FakeAuthRepository(
-        restoredUser: testUser(
-          email: 'patient@example.com',
-          firstName: 'Pia',
-          lastName: 'Patient',
-          roles: {AppRole.patient},
-        ),
-      );
-      await pumpTestApp(tester, authRepository: repository);
+  testWidgets('mobile account tab signs out after confirmation', (
+    tester,
+  ) async {
+    _setSurface(tester, const Size(400, 800));
+    final repository = FakeAuthRepository(
+      restoredUser: testUser(
+        email: 'patient@example.com',
+        firstName: 'Pia',
+        lastName: 'Patient',
+        roles: {AppRole.administrator},
+      ),
+    );
+    await pumpTestApp(tester, authRepository: repository);
 
-      await tester.tap(find.text('Account'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Account'));
+    await tester.pumpAndSettle();
 
-      expect(find.text('Pia Patient'), findsOneWidget);
-      expect(find.text('patient@example.com'), findsOneWidget);
-      expect(find.text('Appearance'), findsOneWidget);
-      expect(find.text('Patient'), findsOneWidget);
+    expect(find.text('Pia Patient'), findsOneWidget);
+    expect(find.text('patient@example.com'), findsOneWidget);
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Administrator'), findsOneWidget);
 
-      final signOutButton = find.widgetWithText(OutlinedButton, 'Sign out');
-      await tester.ensureVisible(signOutButton);
-      await tester.pumpAndSettle();
-      await tester.tap(signOutButton);
-      await tester.pumpAndSettle();
-      expect(find.text('Sign out?'), findsOneWidget);
+    final signOutButton = find.widgetWithText(OutlinedButton, 'Sign out');
+    await tester.ensureVisible(signOutButton);
+    await tester.pumpAndSettle();
+    await tester.tap(signOutButton);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign out?'), findsOneWidget);
 
-      // Cancel keeps the session.
-      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
-      await tester.pumpAndSettle();
-      expect(repository.logoutCalls, 0);
-      expect(find.text('Pia Patient'), findsOneWidget);
+    // Cancel keeps the session.
+    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.pumpAndSettle();
+    expect(repository.logoutCalls, 0);
+    expect(find.text('Pia Patient'), findsOneWidget);
 
-      await tester.tap(signOutButton);
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
-      await tester.pumpAndSettle();
+    await tester.tap(signOutButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.pumpAndSettle();
 
-      expect(repository.logoutCalls, 1);
-      expect(
-        find.text('Welcome back. Sign in to manage your appointments.'),
-        findsOneWidget,
-      );
-    },
-  );
+    expect(repository.logoutCalls, 1);
+    expect(
+      find.text('Welcome back. Sign in to manage your appointments.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('theme can be changed from the shell menu', (tester) async {
     _setSurface(tester, const Size(400, 800));
@@ -142,7 +141,8 @@ void main() {
   test('role destinations expose the right sections', () {
     expect(destinationsForRole(AppRole.patient).map((d) => d.label), [
       'Home',
-      'Account',
+      'Appointments',
+      'Profile',
     ]);
     expect(destinationsForRole(AppRole.doctor).map((d) => d.label), [
       'Schedule',
