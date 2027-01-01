@@ -49,7 +49,7 @@ See `docs/architecture.md` for the full layout and `docs/implementation-plan.md`
 ## Prerequisites
 
 - .NET SDK 10 (`global.json` pins 10.0.100; newer SDKs are allowed via `rollForward: latestMajor`)
-- Flutter stable
+- Flutter 3.47.9 (pinned in CI; newer stable releases may require the `material_ui` migration)
 - Docker (for local PostgreSQL and Mailpit)
 
 ## Getting started
