@@ -1,0 +1,79 @@
+import 'dart:async';
+
+import 'package:apointmed_flutter/app/app.dart';
+import 'package:apointmed_flutter/app/config/app_config.dart';
+import 'package:apointmed_flutter/app/config/config_provider.dart';
+import 'package:apointmed_flutter/app/theme/theme_mode_controller.dart';
+import 'package:apointmed_flutter/core/services/deep_link_provider.dart';
+import 'package:apointmed_flutter/core/services/deep_link_service.dart';
+import 'package:apointmed_flutter/core/storage/settings_store.dart';
+import 'package:apointmed_flutter/features/authentication/data/authentication_providers.dart';
+import 'package:apointmed_flutter/features/authentication/domain/auth_repository.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+final AppConfig testConfig = AppConfig(
+  environment: AppEnvironment.dev,
+  apiBaseUrl: Uri.parse('http://localhost:5080'),
+);
+
+class FakeDeepLinkService implements DeepLinkService {
+  FakeDeepLinkService({this.initialLink});
+
+  Uri? initialLink;
+  final StreamController<Uri> _controller = StreamController<Uri>.broadcast();
+
+  @override
+  Future<Uri?> getInitialLink() async => initialLink;
+
+  @override
+  Stream<Uri> get links => _controller.stream;
+
+  void emit(Uri uri) => _controller.add(uri);
+
+  Future<void> close() => _controller.close();
+}
+
+class InMemorySettingsStore implements SettingsStore {
+  InMemorySettingsStore({this.mode});
+
+  ThemeMode? mode;
+
+  @override
+  Future<ThemeMode?> readThemeMode() async => mode;
+
+  @override
+  Future<void> writeThemeMode(ThemeMode mode) async {
+    this.mode = mode;
+  }
+}
+
+Future<void> pumpTestApp(
+  WidgetTester tester, {
+  required AuthRepository authRepository,
+  Stream<void>? sessionExpired,
+  DeepLinkService? deepLinks,
+  SettingsStore? settingsStore,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        appConfigProvider.overrideWithValue(testConfig),
+        authRepositoryProvider.overrideWithValue(authRepository),
+        sessionExpiredStreamProvider.overrideWithValue(
+          sessionExpired ?? const Stream<void>.empty(),
+        ),
+        deepLinkServiceProvider.overrideWithValue(
+          deepLinks ?? FakeDeepLinkService(),
+        ),
+        settingsStoreProvider.overrideWithValue(
+          settingsStore ?? InMemorySettingsStore(),
+        ),
+      ],
+      child: const ApointMedApp(),
+    ),
+  );
+  await tester.pump();
+  await tester.pumpAndSettle();
+}

@@ -1,17 +1,53 @@
-# apointmed_flutter
+# ApointMed Flutter app
 
-A new Flutter project.
+Flutter client for ApointMed. Phase 7 provides the design system foundation,
+authentication, secure session storage, role-based routing and responsive shell.
 
-## Getting Started
+## Requirements
 
-This project is a starting point for a Flutter application.
+- Flutter 3.47 or newer (Dart 3.13)
+- A running ApointMed API, by default at `http://localhost:5080`
 
-A few resources to get you started if this is your first Flutter project:
+## Setup
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+```sh
+flutter pub get
+dart run build_runner build
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Generated Freezed and JSON files are committed, so `build_runner` is only needed
+after changing files in `lib/**/data/models/`.
+
+## Run
+
+Development defaults to `APP_ENV=dev` and `API_BASE_URL=http://localhost:5080`.
+
+```sh
+flutter run
+```
+
+Staging and production builds require an explicit API URL, for example:
+
+```sh
+flutter run --dart-define=APP_ENV=staging --dart-define=API_BASE_URL=https://api.staging.example
+```
+
+## Tests and checks
+
+```sh
+dart format --output=none --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+## Password reset deep links
+
+The API sends reset links in the form
+`apointmed://reset-password?email=...&token=...`.
+
+- Android: `android/app/src/main/AndroidManifest.xml` registers the `apointmed`
+  scheme with host `reset-password`.
+- iOS: `ios/Runner/Info.plist` registers the `apointmed` URL scheme.
+
+Flutter's built-in deep linking is disabled so links are handled only by the
+app's deep link service, which maps a reset link to `/reset-password`.
