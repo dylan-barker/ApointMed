@@ -1,0 +1,57 @@
+groups:
+  - name: apointmed
+    rules:
+      - alert: ApointMedApiHighErrorRate
+        expr: |
+          (
+            sum(rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_server_request_duration_seconds_count[5m])), 0.001)
+          ) > 0.01
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: ApointMed API 5xx error rate above 1%
+          runbook: docs/operations.md#alerts
+
+      - alert: ApointMedApiSlowRequests
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum(rate(http_server_request_duration_seconds_bucket[5m])) by (le)
+          ) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: ApointMed API p95 latency above 1 second
+          runbook: docs/operations.md#alerts
+
+      - alert: ApointMedBookingConflictSpike
+        expr: |
+          sum(rate(http_server_request_duration_seconds_count{http_response_status_code="409"}[5m])) > 1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: ApointMed is returning 409 conflicts more than once per second
+          runbook: docs/operations.md#alerts
+
+      - alert: ApointMedBackgroundJobFailures
+        expr: |
+          increase(apointmed_background_jobs_runs_total{outcome="failure"}[15m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: ApointMed background job failed
+          runbook: docs/operations.md#alerts
+
+      - alert: ApointMedMetricsTargetDown
+        expr: up{job="apointmed-otel-collector"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: ApointMed metrics collector is unreachable
+          runbook: docs/operations.md#alerts

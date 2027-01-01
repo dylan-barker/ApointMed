@@ -34,6 +34,7 @@ public static class SeedData
         (PermissionId(18), Permissions.BookingsReadAssigned, "Read bookings assigned to the signed-in doctor.", [Role.Doctor]),
         (PermissionId(19), Permissions.BookingsManageAssigned, "Confirm, complete and mark no-show for assigned bookings.", [Role.Doctor]),
         (PermissionId(20), Permissions.ProfileManageOwn, "Update the signed-in user's own profile.", [Role.Patient, Role.Doctor]),
+        (PermissionId(21), Permissions.PrivacyManage, "Review and resolve personal-data access and deletion requests.", [Role.Administrator]),
     ];
 
     public static readonly ApplicationRole[] Roles =

@@ -22,4 +22,5 @@ public static class Permissions
     public const string BookingsReadAssigned = "bookings.read-assigned";
     public const string BookingsManageAssigned = "bookings.manage-assigned";
     public const string ProfileManageOwn = "profile.manage-own";
+    public const string PrivacyManage = "privacy.manage";
 }

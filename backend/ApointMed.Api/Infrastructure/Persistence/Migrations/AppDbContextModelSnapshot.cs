@@ -779,6 +779,76 @@ namespace ApointMed.Api.Infrastructure.Persistence.Migrations
                             Description = "Update the signed-in user's own profile.",
                             Name = "profile.manage-own",
                             UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("b0000000-0000-0000-0000-000000000021"),
+                            CreatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Description = "Review and resolve personal-data access and deletion requests.",
+                            Name = "privacy.manage",
+                            UpdatedAtUtc = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("ApointMed.Api.Domain.Entities.PrivacyRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("ResolvedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "CreatedAtUtc");
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.HasIndex("UserId", "Type")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Received'");
+
+                    b.ToTable("PrivacyRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_privacy_requests_resolution_consistent", "(\"Status\" = 'Received' AND \"ResolvedAtUtc\" IS NULL) OR (\"Status\" IN ('Completed', 'Rejected') AND \"ResolvedAtUtc\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_privacy_requests_status_valid", "\"Status\" IN ('Received', 'Completed', 'Rejected')");
+
+                            t.HasCheckConstraint("ck_privacy_requests_type_valid", "\"Type\" IN ('Access', 'Deletion')");
                         });
                 });
 
@@ -1068,6 +1138,11 @@ namespace ApointMed.Api.Infrastructure.Persistence.Migrations
                         {
                             RoleId = new Guid("a0000000-0000-0000-0000-000000000002"),
                             PermissionId = new Guid("b0000000-0000-0000-0000-000000000020")
+                        },
+                        new
+                        {
+                            RoleId = new Guid("a0000000-0000-0000-0000-000000000003"),
+                            PermissionId = new Guid("b0000000-0000-0000-0000-000000000021")
                         });
                 });
 
@@ -1692,6 +1767,17 @@ namespace ApointMed.Api.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("ApointMed.Api.Domain.Entities.IdempotencyRecord", b =>
+                {
+                    b.HasOne("ApointMed.Api.Infrastructure.Identity.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ApointMed.Api.Domain.Entities.PrivacyRequest", b =>
                 {
                     b.HasOne("ApointMed.Api.Infrastructure.Identity.ApplicationUser", "User")
                         .WithMany()

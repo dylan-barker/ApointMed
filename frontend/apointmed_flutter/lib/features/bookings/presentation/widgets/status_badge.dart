@@ -38,12 +38,13 @@ class BookingStatusBadge extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: tokens.space12,
+          horizontal: tokens.space8,
           vertical: tokens.space4,
         ),
         decoration: BoxDecoration(
           color: pair.fill,
-          borderRadius: BorderRadius.circular(tokens.radiusPill),
+          borderRadius: BorderRadius.circular(tokens.radiusControl),
+          border: Border.all(color: pair.text.withValues(alpha: 0.22)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

@@ -31,6 +31,9 @@ import '../../features/bookings/presentation/patient_appointments_screen.dart';
 import '../../features/bookings/presentation/patient_home_screen.dart';
 import '../../features/bookings/presentation/reschedule_booking_screen.dart';
 import '../../features/customers/presentation/patient_profile_screen.dart';
+import '../../features/privacy/presentation/privacy_notice_screen.dart';
+import '../../features/privacy/presentation/privacy_requests_screen.dart';
+import '../../features/privacy/presentation/admin_privacy_requests_screen.dart';
 import '../shell/app_shell.dart';
 import 'app_routes.dart';
 import 'auth_redirect.dart';
@@ -71,6 +74,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           email: state.uri.queryParameters['email'],
           token: state.uri.queryParameters['token'],
         ),
+      ),
+      GoRoute(
+        path: AppRoutes.privacyNotice,
+        builder: (context, state) => const PrivacyNoticeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.privacy,
+        builder: (context, state) => const PrivacyRequestsScreen(),
       ),
       GoRoute(
         path: AppRoutes.patientBook,
@@ -133,6 +144,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.adminReports,
         builder: (context, state) => const AdminReportsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.adminPrivacyRequests,
+        builder: (context, state) => const AdminPrivacyRequestsScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>

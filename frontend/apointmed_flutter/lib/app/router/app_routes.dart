@@ -6,6 +6,8 @@ abstract final class AppRoutes {
   static const String register = '/register';
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
+  static const String privacy = '/privacy';
+  static const String privacyNotice = '/privacy-notice';
 
   static const String patientHome = '/patient';
   static const String patientAppointments = '/patient/appointments';
@@ -27,6 +29,7 @@ abstract final class AppRoutes {
   static const String adminBlockedPeriods = '/admin/blocked-periods';
   static const String adminScheduleExceptions = '/admin/schedule-exceptions';
   static const String adminReports = '/admin/reports';
+  static const String adminPrivacyRequests = '/admin/privacy-requests';
 
   static String patientAppointment(String id) => '/patient/appointments/$id';
 

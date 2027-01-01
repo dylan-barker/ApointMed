@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/constants/app_breakpoints.dart';
+import '../../core/widgets/app_brand.dart';
 import '../../core/widgets/app_state_widgets.dart';
 import '../../features/authentication/domain/app_role.dart';
 import '../../features/authentication/presentation/auth_controller.dart';
 import '../../features/authentication/presentation/widgets/sign_out_dialog.dart';
 import '../router/app_routes.dart';
+import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 import '../theme/theme_mode_controller.dart';
 
@@ -105,7 +107,6 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final tokens = context.tokens;
     final user = ref.watch(authControllerProvider).value?.user;
 
@@ -152,7 +153,21 @@ class AppShell extends ConsumerWidget {
       );
     }
 
-    final isDesktop = windowSize == WindowSize.desktop;
+    if (windowSize == WindowSize.desktop) {
+      return Scaffold(
+        body: Column(
+          children: [
+            _DesktopTopNav(
+              destinations: destinations,
+              selectedIndex: selectedIndex,
+              onSelected: onSelected,
+              onSignOut: () => signOutWithConfirmation(context, ref),
+            ),
+            Expanded(child: child),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: appBar,
@@ -161,39 +176,14 @@ class AppShell extends ConsumerWidget {
           NavigationRail(
             selectedIndex: selectedIndex,
             onDestinationSelected: onSelected,
-            extended: isDesktop,
-            minExtendedWidth: 240,
-            labelType: isDesktop
-                ? NavigationRailLabelType.none
-                : NavigationRailLabelType.none,
+            extended: false,
             leading: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: tokens.space16,
-                horizontal: isDesktop ? tokens.space16 : 0,
+              padding: EdgeInsets.symmetric(vertical: tokens.space16),
+              child: AppBrand(
+                foreground: AppTheme.paperOnPine,
+                showWordmark: false,
+                fontSize: 22,
               ),
-              child: isDesktop
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.medical_services_outlined,
-                          color: theme.colorScheme.primary,
-                          size: tokens.iconRegular,
-                        ),
-                        SizedBox(width: tokens.space8),
-                        Text(
-                          'ApointMed',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                      ],
-                    )
-                  : Icon(
-                      Icons.medical_services_outlined,
-                      color: theme.colorScheme.primary,
-                      size: tokens.iconRegular,
-                    ),
             ),
             destinations: [
               for (final destination in destinations)
@@ -218,6 +208,123 @@ class AppShell extends ConsumerWidget {
   }
 }
 
+class _DesktopTopNav extends StatelessWidget {
+  const _DesktopTopNav({
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.onSignOut,
+  });
+
+  final List<ShellDestination> destinations;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final VoidCallback onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+
+    return Material(
+      color: theme.scaffoldBackgroundColor,
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          key: const Key('desktop-top-nav'),
+          height: 72,
+          padding: EdgeInsets.symmetric(horizontal: tokens.space32),
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(color: theme.colorScheme.outlineVariant),
+            ),
+          ),
+          child: Row(
+            children: [
+              AppBrand(foreground: theme.colorScheme.primary, fontSize: 22),
+              SizedBox(width: tokens.space32),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (var index = 0; index < destinations.length; index++)
+                        Padding(
+                          padding: EdgeInsets.only(right: tokens.space4),
+                          child: _TopNavLink(
+                            label: destinations[index].label,
+                            selected: index == selectedIndex,
+                            onTap: () => onSelected(index),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(width: tokens.space8),
+              const _ThemeModeButton(),
+              SizedBox(width: tokens.space4),
+              IconButton(
+                onPressed: onSignOut,
+                tooltip: 'Sign out',
+                icon: const Icon(Icons.logout),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopNavLink extends StatelessWidget {
+  const _TopNavLink({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(tokens.radiusControl),
+        child: Container(
+          constraints: BoxConstraints(minHeight: tokens.minTouchTarget),
+          padding: EdgeInsets.symmetric(horizontal: tokens.space16),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: selected ? AppTheme.clay : Colors.transparent,
+                width: 2,
+              ),
+            ),
+          ),
+          child: Text(
+            label,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: selected
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ThemeModeButton extends ConsumerWidget {
   const _ThemeModeButton();
 
@@ -225,7 +332,7 @@ class _ThemeModeButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final mode = ref.watch(themeModeProvider);
     final icon = switch (mode) {
-      ThemeMode.system => Icons.brightness_auto_outlined,
+      ThemeMode.system => Icons.contrast,
       ThemeMode.light => Icons.light_mode_outlined,
       ThemeMode.dark => Icons.dark_mode_outlined,
     };

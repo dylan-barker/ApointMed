@@ -1,4 +1,6 @@
 import 'package:apointmed_flutter/features/authentication/domain/app_role.dart';
+import 'package:apointmed_flutter/features/bookings/presentation/widgets/appointment_calendar.dart';
+import 'package:apointmed_flutter/features/bookings/presentation/widgets/appointment_card.dart';
 import 'package:apointmed_flutter/features/doctors/presentation/widgets/doctor_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,7 +82,7 @@ void main() {
     expect(find.text('Request sent'), findsOneWidget);
   });
 
-  testWidgets('desktop appointments show a table and details panel', (
+  testWidgets('desktop appointments show a calendar and day cards', (
     tester,
   ) async {
     _setSurface(tester, const Size(1200, 900));
@@ -93,9 +95,16 @@ void main() {
     await tester.tap(find.text('Appointments').last);
     await tester.pumpAndSettle();
 
-    expect(find.byType(DataTable), findsOneWidget);
-    expect(find.text('Appointment details'), findsOneWidget);
-    expect(find.text('Open details'), findsOneWidget);
+    expect(find.byType(AppointmentCalendar), findsOneWidget);
+    expect(find.byType(AppointmentCard), findsNWidgets(2));
+    expect(find.text('Appointment details'), findsNothing);
+
+    final semantics = tester.ensureSemantics();
+    await tester.tap(find.bySemanticsLabel(RegExp('no appointments')).first);
+    await tester.pumpAndSettle();
+    expect(find.text('No appointments on this day'), findsOneWidget);
+    expect(find.byType(AppointmentCard), findsNothing);
+    semantics.dispose();
     expect(tester.takeException(), isNull);
   });
 }

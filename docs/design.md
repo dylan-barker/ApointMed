@@ -1,28 +1,30 @@
 # ApointMed Design Specification
 
-Calm teal and white, soft rounded cards, and a patient home screen that leads with the next appointment. Applies to the Flutter app on mobile, tablet and desktop (in a web browser), and complements `frontend.md`.
+Warm paper, pine ink and clay accents, with editorial serif display type and a patient home screen that leads with the next appointment. Applies to the Flutter app on mobile, tablet and desktop (in a web browser), and complements `frontend.md`.
 
 ## 1. Principles
 
 1. **The next step is obvious.** Each screen has one primary button.
 2. **Status is never a guess.** A request is not shown as a confirmed appointment.
-3. **Calm over decoration.** White space, few colours, no gradients.
+3. **Calm with character.** Warm paper, few colours, no gradients, and one deliberate editorial gesture per screen.
 4. **Readable by everyone.** Large text, strong contrast and generous touch targets.
 
 ## 2. Colour
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| primary | `#0F6E6E` | `#5CC8C2` | Buttons, links, selected items |
-| onPrimary | `#FFFFFF` | `#06302E` | Text on primary |
-| primaryContainer | `#DDF0EE` | `#1D4442` | Next appointment card, selected chips |
-| background | `#F5F9F9` | `#0F1918` | Screen background |
-| surface | `#FFFFFF` | `#172322` | Cards, sheets, fields |
-| textPrimary | `#17302F` | `#E4F0EF` | Headings and body |
-| textSecondary | `#4F6665` | `#A3BAB8` | Supporting text |
-| outline | `#6B8281` | `#718D8B` | Field and control borders |
-| divider | `#DCE7E6` | `#2A3B3A` | Decorative separators |
-| error | `#B3261E` | `#F2B8B5` | Errors and destructive actions |
+| primary | `#234E3F` | `#A9CDB5` | Buttons, links, selected items |
+| onPrimary | `#FFFDF6` | `#0D2419` | Text on primary |
+| primaryContainer | `#DCE8DC` | `#274236` | Quiet fills and selected surfaces |
+| background | `#F3EEE2` | `#101713` | Screen background |
+| surface | `#FCF9F2` | `#17211C` | Cards, sheets, fields |
+| textPrimary | `#1C2722` | `#ECE7DB` | Headings and body |
+| textSecondary | `#54615A` | `#B4BCB2` | Supporting text |
+| outline | `#7A857C` | `#87948A` | Field and control borders |
+| divider | `#D9D0BF` | `#324139` | Card borders and separators |
+| error | `#A5341F` | `#F2B4A4` | Errors and destructive actions |
+
+Brand constants stay the same in both modes: pine `#17372D`, paper-on-pine `#F4EFE2` and clay `#A64B2A`. Use them for the side rail, the wide auth panel and the patient home hero card. Clay is the accent: rules, index numbers, selected rail indicators and editorial dots. Never place body text directly on a decorative panel without checking contrast.
 
 ### Status badges
 
@@ -40,15 +42,15 @@ An expired request shows as Cancelled with the line "The request expired before 
 
 ## 3. Typography
 
-Use **Atkinson Hyperlegible Next** for everything. Its distinct letter shapes help with names, times and dosage-like numbers. Bundle the font in `assets/fonts/`, with the system sans-serif as fallback.
+Use **Fraunces** for display and headings and **Atkinson Hyperlegible Next** for interface text. Fraunces gives screen titles and appointment times an editorial voice; Atkinson's distinct letter shapes keep names, times and dosage-like numbers easy to read. Bundle both in `assets/fonts/`, with the system sans-serif as fallback.
 
 | Style | Size / line height | Weight | Use |
 | --- | --- | --- | --- |
-| display | 32 / 40 | 700 | Appointment time on the home card |
-| headline | 24 / 32 | 700 | Screen titles |
-| title | 18 / 26 | 600 | Card titles, doctor names |
-| body | 16 / 24 | 400 | Main text |
-| label | 14 / 20 | 600 | Buttons, badges, chips |
+| display | 40 / 44 | 600 | Appointment time on the home card, auth panel statement |
+| headline | 28 / 34 | 600 | Screen titles |
+| title | 20 / 26 | 600 | Card titles, doctor names |
+| body | 16 / 25 | 400 | Main text |
+| label | 14 / 20 | 700 | Buttons, badges, chips |
 | caption | 13 / 18 | 400 | Hints and metadata |
 
 Use sentence case. Respect the device text size up to at least 200%.
@@ -56,8 +58,8 @@ Use sentence case. Respect the device text size up to at least 200%.
 ## 4. Spacing and shape
 
 - **Spacing:** 4, 8, 12, 16, 24, 32, 48. Screen margin 16, card padding 16, section gap 24.
-- **Radius:** cards 16, buttons and fields 12, badges and chips fully rounded, bottom sheets 24 on top.
-- **Elevation:** cards use one soft shadow (`#17302F` at 8%, blur 12, y 4). In dark mode use a 1 px divider border instead.
+- **Radius:** cards 6, buttons and fields 4, badges 4, bottom sheets 20 on top.
+- **Elevation:** no resting shadow. Cards use a 1 px divider border; focus uses a 2 px primary border. Bottom sheets and dialogs use the same radius language.
 - **Touch targets:** at least 48 × 48.
 - **Width:** forms and single columns stop at 600. Page content stops at 1200.
 
@@ -67,12 +69,12 @@ Layout follows the window width, not the device type, so resizing and rotation w
 
 | | Mobile (under 600) | Tablet (600 to 1023) | Desktop (1024 and up) |
 | --- | --- | --- | --- |
-| Navigation | Bottom bar | Side rail | Permanent sidebar with labels |
+| Navigation | Paper bottom bar with clay selection | Compact pine rail | Paper top bar: brand left, page links with clay underline, theme and sign-out right |
 | Margin / columns | 16 / 4 | 24 / 8 | 32 / 12 |
 | Patient home | One column | Next appointment and Book, then Later below in two columns | Next appointment and Book on the left, Later on the right |
 | Doctor list | One column | Two columns | Three columns with filters at the side |
 | Date and time | Stacked | Calendar beside slots | Month calendar, slots and booking summary |
-| Appointments | List, details on a new screen | List and details side by side | Table with details panel |
+| Appointments | Month calendar, then day cards | Month calendar, then day cards | Month calendar beside day cards; past keeps table and details |
 | Admin | Cards | Compact table | Full table with filters |
 | Dialogs and sheets | Bottom sheet | Centred dialog | Centred dialog or side panel |
 
@@ -95,7 +97,10 @@ Desktop patient home
 - **Primary button:** filled, 52 high, full width on phones. Shows a spinner and is disabled while sending.
 - **Secondary button:** outlined. Destructive actions use error colour and a confirmation dialog.
 - **Field:** label above, outline border, error message below with an icon.
-- **Appointment card:** date block on the left, then doctor, service, time and status badge.
+- **Auth screens:** stacked wordmark and form on small screens; from 900 px wide, a pine editorial panel sits beside the form.
+- **Appointment card:** date block on the left, then doctor, service, time and a rectangular status stamp. Cards inside a selected-day panel omit the date block because the panel heading already shows it.
+- **Appointment calendar:** Monday-first month grid. Days with appointments carry a clay dot, the selected day fills with primary, and today has a clay outline. Prev/next arrows change the month. Selecting a day shows its cards below on small screens or beside it on wide screens; a day with no bookings shows a short empty card. Screen readers announce the full date, appointment count and selected state.
+- **Tabs:** compact and left-aligned, with a label-width clay underline. Do not stretch tab indicators across the page.
 - **Doctor card:** photo or initials, name, specialty, next available time.
 - **Date selector:** horizontal week strip. Unavailable days are greyed, struck through and announced as unavailable.
 - **Time slot chip:** grid grouped into Morning, Afternoon and Evening. Selected slots are filled and show a check.
@@ -104,7 +109,7 @@ Desktop patient home
 
 The sketch below shows mobile. Section 4 gives the tablet and desktop layouts.
 
-The next appointment card is the one bold element: a `primaryContainer` fill with the time set in `display`.
+The next appointment card is the one bold element: a pine fill with paper text, the time set in Fraunces `display` and a clay dot as the accent.
 
 ```
 ┌──────────────────────────────┐
@@ -130,6 +135,7 @@ The next appointment card is the one bold element: a `primaryContainer` fill wit
 - The card shows the nearest upcoming booking, Pending or Confirmed, with its true badge.
 - With no booking, show "You have no upcoming appointments" above the same button.
 - "Later" lists up to three more bookings.
+- Let headings and spacing carry the hierarchy. Avoid uppercase kicker labels and rule-plus-caption decoration; the clay accent is for state, selection and structure.
 
 ## 7. Booking flow
 

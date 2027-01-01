@@ -103,4 +103,34 @@ public class CrossCuttingEndpointTests
         var body = JsonNode.Parse(await third.Content.ReadAsStringAsync());
         Assert.Equal("rate_limit_exceeded", body?["code"]?.GetValue<string>());
     }
+
+    [Fact]
+    public async Task SecurityHeaders_ArePresentAndSensitiveResponsesAreNotCached()
+    {
+        await using var factory = ApointMedApiFactory.ForEnvironment("Testing");
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/privacy/export");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
+        Assert.Equal("DENY", response.Headers.GetValues("X-Frame-Options").Single());
+        Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
+        Assert.Contains(
+            "frame-ancestors 'none'",
+            response.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.True(response.Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
+    public async Task LivenessEndpoint_ReturnsHealthyWithoutDatabase()
+    {
+        await using var factory = ApointMedApiFactory.ForEnvironment("Testing");
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health/live");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
+    }
 }

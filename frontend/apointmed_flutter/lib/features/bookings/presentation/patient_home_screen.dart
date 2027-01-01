@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router/app_routes.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../core/utils/clinic_time.dart';
@@ -61,7 +62,7 @@ class PatientHomeScreen extends ConsumerWidget {
             SizedBox(height: tokens.space24),
             Text(
               'Hello, ${user?.firstName ?? 'there'}',
-              style: theme.textTheme.headlineMedium,
+              style: theme.textTheme.headlineLarge,
             ),
             SizedBox(height: tokens.space24),
             LayoutBuilder(
@@ -168,29 +169,28 @@ class _NextAppointmentCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
-    final onContainer = theme.colorScheme.onPrimaryContainer;
+    final paper = AppTheme.paperOnPine;
     final booking = this.booking;
 
     if (booking == null) {
       return AppCard(
-        color: theme.colorScheme.primaryContainer,
+        color: AppTheme.pine,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Next appointment',
-              style: theme.textTheme.labelLarge?.copyWith(color: onContainer),
-            ),
+            _HeroLabel(label: 'Next appointment', color: paper),
             SizedBox(height: tokens.space8),
             Text(
               'You have no upcoming appointments',
-              style: theme.textTheme.titleLarge?.copyWith(color: onContainer),
+              style: theme.textTheme.titleLarge?.copyWith(color: paper),
             ),
             SizedBox(height: tokens.space8),
             Text(
               'When you request an appointment, it will appear here with its '
               'current status.',
-              style: theme.textTheme.bodyMedium?.copyWith(color: onContainer),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: paper.withValues(alpha: 0.78),
+              ),
             ),
           ],
         ),
@@ -199,25 +199,36 @@ class _NextAppointmentCard extends ConsumerWidget {
 
     final local = ClinicTime.fromUtc(booking.startDateTimeUtc, timeZoneId);
     return AppCard(
-      color: theme.colorScheme.primaryContainer,
+      color: AppTheme.pine,
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _HeroLabel(label: 'Next appointment', color: paper),
+          SizedBox(height: tokens.space16),
           Text(
             ClinicTime.date(local),
-            style: theme.textTheme.labelLarge?.copyWith(color: onContainer),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: paper.withValues(alpha: 0.78),
+            ),
           ),
           SizedBox(height: tokens.space4),
           Text(
             ClinicTime.time(local),
-            style: theme.textTheme.displayLarge?.copyWith(color: onContainer),
+            style: theme.textTheme.displayLarge?.copyWith(
+              color: paper,
+              fontSize: 52,
+              height: 1,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-          SizedBox(height: tokens.space8),
+          SizedBox(height: tokens.space16),
+          Container(height: 1, color: paper.withValues(alpha: 0.18)),
+          SizedBox(height: tokens.space16),
           Text(
             '${directory.doctorName(booking.doctorId)}, '
             '${directory.serviceName(booking.serviceId)}',
-            style: theme.textTheme.bodyLarge?.copyWith(color: onContainer),
+            style: theme.textTheme.bodyLarge?.copyWith(color: paper),
           ),
           SizedBox(height: tokens.space12),
           BookingStatusBadge(booking: booking),
@@ -225,13 +236,57 @@ class _NextAppointmentCard extends ConsumerWidget {
             SizedBox(height: tokens.space8),
             Text(
               'The request expired before it was confirmed.',
-              style: theme.textTheme.bodySmall?.copyWith(color: onContainer),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: paper.withValues(alpha: 0.7),
+              ),
             ),
           ],
           SizedBox(height: tokens.space12),
-          Text('View details', style: theme.textTheme.labelLarge),
+          Row(
+            children: [
+              Text(
+                'View details',
+                style: theme.textTheme.labelLarge?.copyWith(color: paper),
+              ),
+              SizedBox(width: tokens.space8),
+              Icon(Icons.arrow_forward, size: tokens.iconSmall, color: paper),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _HeroLabel extends StatelessWidget {
+  const _HeroLabel({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: color.withValues(alpha: 0.68),
+              letterSpacing: 0.2,
+            ),
+          ),
+        ),
+        Container(
+          width: 6,
+          height: 6,
+          decoration: const BoxDecoration(
+            color: AppTheme.clay,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ],
     );
   }
 }

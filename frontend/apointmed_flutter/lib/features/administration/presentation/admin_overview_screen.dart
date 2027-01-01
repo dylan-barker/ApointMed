@@ -19,13 +19,100 @@ class AdminOverviewScreen extends ConsumerWidget {
     final permissions = user?.permissions.toSet() ?? <String>{};
     bool can(String permission) => permissions.contains(permission);
 
+    final entries =
+        <({String title, String description, String permission, String route})>[
+          (
+            title: 'Doctors',
+            description: 'Add doctors and link their specialties.',
+            permission: 'doctors.manage',
+            route: AppRoutes.adminDoctors,
+          ),
+          (
+            title: 'Services',
+            description: 'Set durations, prices and requirements.',
+            permission: 'services.manage',
+            route: AppRoutes.adminServices,
+          ),
+          (
+            title: 'Resources',
+            description: 'Rooms, equipment and their capacity.',
+            permission: 'resources.manage',
+            route: AppRoutes.adminResources,
+          ),
+          (
+            title: 'Working hours',
+            description: 'Set when each doctor works.',
+            permission: 'schedules.manage',
+            route: AppRoutes.adminWorkingHours,
+          ),
+          (
+            title: 'Bookings',
+            description: 'Review and manage appointments.',
+            permission: 'bookings.read',
+            route: AppRoutes.adminBookings,
+          ),
+          (
+            title: 'Schedule exceptions',
+            description: 'Override a doctor’s hours for one date.',
+            permission: 'schedules.manage',
+            route: AppRoutes.adminScheduleExceptions,
+          ),
+          (
+            title: 'Blocked periods',
+            description: 'Block time off for a doctor.',
+            permission: 'schedules.manage',
+            route: AppRoutes.adminBlockedPeriods,
+          ),
+          (
+            title: 'Holidays',
+            description: 'Close the clinic on a date.',
+            permission: 'holidays.manage',
+            route: AppRoutes.adminHolidays,
+          ),
+          (
+            title: 'Users',
+            description: 'Manage staff and patient accounts.',
+            permission: 'users.manage',
+            route: AppRoutes.adminUsers,
+          ),
+          (
+            title: 'Roles & permissions',
+            description: 'Control what each role can do.',
+            permission: 'roles.manage',
+            route: AppRoutes.adminRoles,
+          ),
+          (
+            title: 'Booking policy',
+            description: 'Set clinic hours, notice and hold rules.',
+            permission: 'booking-policies.manage',
+            route: AppRoutes.adminBookingPolicy,
+          ),
+          (
+            title: 'Reports',
+            description: 'Review bookings, rates and utilisation.',
+            permission: 'reports.read',
+            route: AppRoutes.adminReports,
+          ),
+          (
+            title: 'Privacy requests',
+            description: 'Handle access and deletion requests.',
+            permission: 'privacy.manage',
+            route: AppRoutes.adminPrivacyRequests,
+          ),
+        ];
+
+    final visible = [
+      for (final entry in entries)
+        if (can(entry.permission)) entry,
+    ];
+
     return SingleChildScrollView(
       child: AppResponsiveFrame(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(height: tokens.space24),
-            Text('Clinic overview', style: theme.textTheme.headlineMedium),
+            Text('Clinic overview', style: theme.textTheme.headlineLarge),
             SizedBox(height: tokens.space8),
             Text(
               'Signed in as ${user?.displayName ?? 'administrator'}',
@@ -34,96 +121,29 @@ class AdminOverviewScreen extends ConsumerWidget {
               ),
             ),
             SizedBox(height: tokens.space24),
-            Wrap(
-              spacing: tokens.space16,
-              runSpacing: tokens.space16,
-              children: [
-                if (can('doctors.manage'))
-                  _AdminMenuCard(
-                    title: 'Doctors',
-                    description: 'Add doctors and link their specialties.',
-                    icon: Icons.medical_services_outlined,
-                    onTap: () => context.push(AppRoutes.adminDoctors),
-                  ),
-                if (can('services.manage'))
-                  _AdminMenuCard(
-                    title: 'Services',
-                    description: 'Set durations, prices and requirements.',
-                    icon: Icons.list_alt_outlined,
-                    onTap: () => context.push(AppRoutes.adminServices),
-                  ),
-                if (can('resources.manage'))
-                  _AdminMenuCard(
-                    title: 'Resources',
-                    description: 'Rooms, equipment and their capacity.',
-                    icon: Icons.meeting_room_outlined,
-                    onTap: () => context.push(AppRoutes.adminResources),
-                  ),
-                if (can('schedules.manage'))
-                  _AdminMenuCard(
-                    title: 'Working hours',
-                    description: 'Set when each doctor works.',
-                    icon: Icons.schedule_outlined,
-                    onTap: () => context.push(AppRoutes.adminWorkingHours),
-                  ),
-                if (can('bookings.read'))
-                  _AdminMenuCard(
-                    title: 'Bookings',
-                    description: 'Review and manage appointments.',
-                    icon: Icons.event_note_outlined,
-                    onTap: () => context.push(AppRoutes.adminBookings),
-                  ),
-                if (can('schedules.manage'))
-                  _AdminMenuCard(
-                    title: 'Schedule exceptions',
-                    description: 'Override a doctor’s hours for one date.',
-                    icon: Icons.event_available_outlined,
-                    onTap: () =>
-                        context.push(AppRoutes.adminScheduleExceptions),
-                  ),
-                if (can('schedules.manage'))
-                  _AdminMenuCard(
-                    title: 'Blocked periods',
-                    description: 'Block time off for a doctor.',
-                    icon: Icons.block_outlined,
-                    onTap: () => context.push(AppRoutes.adminBlockedPeriods),
-                  ),
-                if (can('holidays.manage'))
-                  _AdminMenuCard(
-                    title: 'Holidays',
-                    description: 'Close the clinic on a date.',
-                    icon: Icons.event_busy_outlined,
-                    onTap: () => context.push(AppRoutes.adminHolidays),
-                  ),
-                if (can('users.manage'))
-                  _AdminMenuCard(
-                    title: 'Users',
-                    description: 'Manage staff and patient accounts.',
-                    icon: Icons.people_outline,
-                    onTap: () => context.push(AppRoutes.adminUsers),
-                  ),
-                if (can('roles.manage'))
-                  _AdminMenuCard(
-                    title: 'Roles & permissions',
-                    description: 'Control what each role can do.',
-                    icon: Icons.admin_panel_settings_outlined,
-                    onTap: () => context.push(AppRoutes.adminRoles),
-                  ),
-                if (can('booking-policies.manage'))
-                  _AdminMenuCard(
-                    title: 'Booking policy',
-                    description: 'Set clinic hours, notice and hold rules.',
-                    icon: Icons.tune_outlined,
-                    onTap: () => context.push(AppRoutes.adminBookingPolicy),
-                  ),
-                if (can('reports.read'))
-                  _AdminMenuCard(
-                    title: 'Reports',
-                    description: 'Review bookings, rates and utilisation.',
-                    icon: Icons.bar_chart_outlined,
-                    onTap: () => context.push(AppRoutes.adminReports),
-                  ),
-              ],
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 600 ? 2 : 1;
+                final spacing = tokens.space16;
+                final cardWidth =
+                    (constraints.maxWidth - spacing * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: spacing,
+                  children: [
+                    for (var index = 0; index < visible.length; index++)
+                      SizedBox(
+                        width: cardWidth,
+                        child: _AdminMenuCard(
+                          index: index + 1,
+                          title: visible[index].title,
+                          description: visible[index].description,
+                          onTap: () => context.push(visible[index].route),
+                        ),
+                      ),
+                  ],
+                );
+              },
             ),
             SizedBox(height: tokens.space32),
           ],
@@ -135,50 +155,57 @@ class AdminOverviewScreen extends ConsumerWidget {
 
 class _AdminMenuCard extends StatelessWidget {
   const _AdminMenuCard({
+    required this.index,
     required this.title,
     required this.description,
-    required this.icon,
     required this.onTap,
   });
 
+  final int index;
   final String title;
   final String description;
-  final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
-    final width = MediaQuery.sizeOf(context).width;
-    return SizedBox(
-      width: width >= 600 ? 320 : double.infinity,
-      child: AppCard(
-        onTap: onTap,
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: theme.colorScheme.primary,
-              size: tokens.iconLarge,
+
+    return AppCard(
+      onTap: onTap,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            index.toString().padLeft(2, '0'),
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.secondary.withValues(alpha: 0.85),
+              letterSpacing: 0.8,
             ),
-            SizedBox(width: tokens.space16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: theme.textTheme.titleMedium),
-                  SizedBox(height: tokens.space4),
-                  Text(description, style: theme.textTheme.bodySmall),
-                ],
-              ),
+          ),
+          SizedBox(width: tokens.space16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: theme.textTheme.titleLarge),
+                SizedBox(height: tokens.space4),
+                Text(
+                  description,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
             ),
-            Icon(
-              Icons.chevron_right,
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ],
-        ),
+          ),
+          SizedBox(width: tokens.space8),
+          Icon(
+            Icons.arrow_outward,
+            size: tokens.iconMedium,
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }

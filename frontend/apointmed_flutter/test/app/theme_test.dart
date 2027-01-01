@@ -15,10 +15,14 @@ void main() {
 
     expect(light.brightness, Brightness.light);
     expect(dark.brightness, Brightness.dark);
-    expect(light.colorScheme.primary, const Color(0xFF0F6E6E));
-    expect(dark.colorScheme.primary, const Color(0xFF5CC8C2));
+    expect(light.colorScheme.primary, const Color(0xFF234E3F));
+    expect(dark.colorScheme.primary, const Color(0xFFA9CDB5));
     expect(light.textTheme.bodyLarge?.fontFamily, AppTheme.fontFamily);
     expect(dark.textTheme.bodyLarge?.fontFamily, AppTheme.fontFamily);
+    expect(
+      light.textTheme.headlineLarge?.fontFamily,
+      AppTheme.displayFontFamily,
+    );
     expect(light.extension<AppTokens>(), isNotNull);
     expect(dark.extension<AppTokens>(), isNotNull);
     expect(light.extension<AppStatusColors>(), isNotNull);

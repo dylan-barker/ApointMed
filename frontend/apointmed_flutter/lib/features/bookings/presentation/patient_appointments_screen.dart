@@ -16,6 +16,7 @@ import '../../clinic/data/clinic_providers.dart';
 import '../../clinic/domain/clinic_directory.dart';
 import '../data/booking_providers.dart';
 import '../domain/booking.dart';
+import 'widgets/appointment_calendar.dart';
 import 'widgets/appointment_card.dart';
 import 'widgets/status_badge.dart';
 
@@ -24,17 +25,23 @@ class PatientAppointmentsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DefaultTabController(
+    return DefaultTabController(
       length: 2,
       child: Column(
         children: [
-          TabBar(
-            tabs: [
-              Tab(text: 'Upcoming'),
-              Tab(text: 'Past'),
-            ],
+          AppResponsiveFrame(
+            child: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              indicatorSize: TabBarIndicatorSize.label,
+              dividerColor: Colors.transparent,
+              tabs: const [
+                Tab(text: 'Upcoming'),
+                Tab(text: 'Past'),
+              ],
+            ),
           ),
-          Expanded(
+          const Expanded(
             child: TabBarView(
               children: [
                 _BookingsTab(scope: BookingScope.upcoming),
@@ -109,13 +116,21 @@ class _BookingsTabState extends ConsumerState<_BookingsTab> {
       );
     }
 
+    if (scope == BookingScope.upcoming) {
+      return _UpcomingCalendarView(
+        items: items,
+        timeZoneId: timeZoneId,
+        directory: directoryValue,
+      );
+    }
+
     if (WindowSize.of(context) == WindowSize.desktop) {
       final selected = items.firstWhere(
         (booking) => booking.id == _selectedId,
         orElse: () => items.first,
       );
       return ListView(
-        padding: EdgeInsets.all(tokens.space16),
+        padding: EdgeInsets.symmetric(vertical: tokens.space16),
         children: [
           AppResponsiveFrame(
             child: Row(
@@ -151,7 +166,7 @@ class _BookingsTabState extends ConsumerState<_BookingsTab> {
     }
 
     return ListView.separated(
-      padding: EdgeInsets.all(tokens.space16),
+      padding: EdgeInsets.symmetric(vertical: tokens.space16),
       itemCount: items.length,
       separatorBuilder: (_, _) => SizedBox(height: tokens.space12),
       itemBuilder: (context, index) {
@@ -166,6 +181,191 @@ class _BookingsTabState extends ConsumerState<_BookingsTab> {
           ),
         );
       },
+    );
+  }
+}
+
+class _UpcomingCalendarView extends StatefulWidget {
+  const _UpcomingCalendarView({
+    required this.items,
+    required this.timeZoneId,
+    required this.directory,
+  });
+
+  final List<Booking> items;
+  final String timeZoneId;
+  final ClinicDirectory directory;
+
+  @override
+  State<_UpcomingCalendarView> createState() => _UpcomingCalendarViewState();
+}
+
+class _UpcomingCalendarViewState extends State<_UpcomingCalendarView> {
+  late final String _initialDate;
+  late String _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    final dates = [
+      for (final booking in widget.items)
+        ClinicTime.dateKey(
+          ClinicTime.fromUtc(booking.startDateTimeUtc, widget.timeZoneId),
+        ),
+    ]..sort();
+    _initialDate = dates.isEmpty
+        ? ClinicTime.dateKey(ClinicTime.now(widget.timeZoneId))
+        : dates.first;
+    _selectedDate = _initialDate;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final bookingsByDate = <String, List<Booking>>{};
+    for (final booking in widget.items) {
+      final local = ClinicTime.fromUtc(
+        booking.startDateTimeUtc,
+        widget.timeZoneId,
+      );
+      bookingsByDate
+          .putIfAbsent(ClinicTime.dateKey(local), () => [])
+          .add(booking);
+    }
+    final counts = {
+      for (final entry in bookingsByDate.entries) entry.key: entry.value.length,
+    };
+    final dayBookings = <Booking>[...?bookingsByDate[_selectedDate]]
+      ..sort((a, b) => a.startDateTimeUtc.compareTo(b.startDateTimeUtc));
+    final dateLabel = ClinicTime.longDate(
+      ClinicTime.atLocalDate(_selectedDate, widget.timeZoneId),
+    );
+
+    return ListView(
+      padding: EdgeInsets.symmetric(vertical: tokens.space16),
+      children: [
+        AppResponsiveFrame(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final calendar = AppointmentCalendar(
+                timeZoneId: widget.timeZoneId,
+                initialDate: _initialDate,
+                selectedDate: _selectedDate,
+                appointmentCounts: counts,
+                onSelected: (date) {
+                  setState(() => _selectedDate = date);
+                },
+              );
+              final dayPanel = _DayAppointments(
+                dateLabel: dateLabel,
+                bookings: dayBookings,
+                timeZoneId: widget.timeZoneId,
+                directory: widget.directory,
+              );
+              if (constraints.maxWidth < 900) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    calendar,
+                    SizedBox(height: tokens.space24),
+                    dayPanel,
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 4, child: calendar),
+                  SizedBox(width: tokens.space24),
+                  Expanded(flex: 5, child: dayPanel),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _DayAppointments extends StatelessWidget {
+  const _DayAppointments({
+    required this.dateLabel,
+    required this.bookings,
+    required this.timeZoneId,
+    required this.directory,
+  });
+
+  final String dateLabel;
+  final List<Booking> bookings;
+  final String timeZoneId;
+  final ClinicDirectory directory;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.tokens;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(dateLabel, style: theme.textTheme.titleLarge),
+        SizedBox(height: tokens.space8),
+        if (bookings.isEmpty)
+          AppCard(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.event_available_outlined,
+                  color: theme.colorScheme.secondary,
+                ),
+                SizedBox(width: tokens.space12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'No appointments on this day',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      SizedBox(height: tokens.space4),
+                      Text(
+                        'Pick a day with a dot to see its appointments.',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          Text(
+            '${bookings.length} '
+            '${bookings.length == 1 ? 'appointment' : 'appointments'}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          SizedBox(height: tokens.space12),
+          for (final booking in bookings)
+            Padding(
+              padding: EdgeInsets.only(bottom: tokens.space12),
+              child: AppointmentCard(
+                booking: booking,
+                timeZoneId: timeZoneId,
+                doctorName: directory.doctorName(booking.doctorId),
+                serviceName: directory.serviceName(booking.serviceId),
+                showDateBlock: false,
+                onTap: () =>
+                    context.push(AppRoutes.patientAppointment(booking.id)),
+              ),
+            ),
+        ],
+      ],
     );
   }
 }

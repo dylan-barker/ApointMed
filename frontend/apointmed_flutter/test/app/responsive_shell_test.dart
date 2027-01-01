@@ -56,7 +56,7 @@ void main() {
     expect(rail.extended, isFalse);
   });
 
-  testWidgets('desktop width uses an extended navigation rail', (tester) async {
+  testWidgets('desktop width uses a top navigation bar', (tester) async {
     _setSurface(tester, const Size(1200, 800));
     await pumpTestApp(
       tester,
@@ -65,8 +65,9 @@ void main() {
       ),
     );
 
-    final rail = tester.widget<NavigationRail>(find.byType(NavigationRail));
-    expect(rail.extended, isTrue);
+    expect(find.byKey(const Key('desktop-top-nav')), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
     expect(find.text('ApointMed'), findsOneWidget);
     expect(find.text('Clinic overview'), findsOneWidget);
     expect(tester.takeException(), isNull);

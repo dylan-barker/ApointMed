@@ -14,6 +14,7 @@ class AppointmentCard extends StatelessWidget {
     required this.doctorName,
     required this.serviceName,
     this.onTap,
+    this.showDateBlock = true,
   });
 
   final Booking booking;
@@ -21,6 +22,7 @@ class AppointmentCard extends StatelessWidget {
   final String doctorName;
   final String serviceName;
   final VoidCallback? onTap;
+  final bool showDateBlock;
 
   @override
   Widget build(BuildContext context) {
@@ -33,31 +35,56 @@ class AppointmentCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 64,
-            child: Column(
-              children: [
-                Text('${local.day}', style: theme.textTheme.headlineSmall),
-                Text(
-                  _month(local.month),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+          if (showDateBlock) ...[
+            SizedBox(
+              width: 62,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _weekday(local.weekday).toUpperCase(),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                      letterSpacing: 1.2,
+                    ),
                   ),
-                ),
-                SizedBox(height: tokens.space4),
-                Text(_weekday(local.weekday), style: theme.textTheme.bodySmall),
-              ],
+                  SizedBox(height: tokens.space4),
+                  Text(
+                    '${local.day}',
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  Text(
+                    _month(local.month).toUpperCase(),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.secondary,
+                      letterSpacing: 1.1,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: tokens.space16),
+            SizedBox(width: tokens.space16),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(ClinicTime.time(local), style: theme.textTheme.titleLarge),
+                Text(
+                  ClinicTime.time(local),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
                 SizedBox(height: tokens.space4),
                 Text(doctorName, style: theme.textTheme.titleMedium),
-                Text(serviceName, style: theme.textTheme.bodyMedium),
+                Text(
+                  serviceName,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
                 SizedBox(height: tokens.space12),
                 BookingStatusBadge(booking: booking),
                 if (booking.isExpired) ...[
@@ -72,7 +99,8 @@ class AppointmentCard extends StatelessWidget {
           ),
           if (onTap != null)
             Icon(
-              Icons.chevron_right,
+              Icons.arrow_forward,
+              size: tokens.iconMedium,
               color: theme.colorScheme.onSurfaceVariant,
             ),
         ],

@@ -78,8 +78,9 @@ public class MigrationTests : DatabaseTestBase
         Assert.Equal(["Administrator", "Doctor", "Patient"], roleNames);
 
         var permissions = await db.Permissions.Select(permission => permission.Name).ToArrayAsync();
-        Assert.Equal(20, permissions.Length);
+        Assert.Equal(21, permissions.Length);
         Assert.Contains(Permissions.UsersManage, permissions);
+        Assert.Contains(Permissions.PrivacyManage, permissions);
 
         var adminPermissionCount = await db.RolePermissions
             .CountAsync(rolePermission => rolePermission.RoleId == SeedData.AdministratorRoleId);
@@ -88,7 +89,7 @@ public class MigrationTests : DatabaseTestBase
         var doctorPermissionCount = await db.RolePermissions
             .CountAsync(rolePermission => rolePermission.RoleId == SeedData.DoctorRoleId);
 
-        Assert.Equal(14, adminPermissionCount);
+        Assert.Equal(15, adminPermissionCount);
         Assert.Equal(5, patientPermissionCount);
         Assert.Equal(4, doctorPermissionCount);
 

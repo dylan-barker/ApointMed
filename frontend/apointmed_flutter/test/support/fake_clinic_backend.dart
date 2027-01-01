@@ -36,6 +36,7 @@ class FakeClinicBackend {
   final Map<String, List<Map<String, dynamic>>> scheduleExceptions = {};
   final Map<String, List<Map<String, dynamic>>> workingHours = {};
   final List<Map<String, dynamic>> bookings = [];
+  final List<Map<String, dynamic>> privacyRequests = [];
   final Map<String, Map<String, dynamic>> _idempotency = {};
   final List<RequestOptions> requests = [];
   final Map<String, dynamic> bookingPolicy = {
@@ -204,6 +205,59 @@ class FakeClinicBackend {
     }
     if (method == 'GET' && path == '/api/customers/me') {
       return jsonResponse(customerProfile);
+    }
+    if (method == 'GET' && path == '/api/privacy/requests') {
+      return jsonResponse(privacyRequests);
+    }
+    if (method == 'POST' && path == '/api/privacy/requests') {
+      final body = _body(options);
+      final type = body['type'] as String;
+      if (privacyRequests.any(
+        (request) => request['type'] == type && request['status'] == 'Received',
+      )) {
+        return _problem(
+          409,
+          'privacy_request_already_open',
+          'An open request of this type already exists.',
+        );
+      }
+      final now = DateTime.now().toUtc().toIso8601String();
+      final request = {
+        'id': 'privacy-${++_sequence}',
+        'userId': 'user-1',
+        'email': customerProfile['email'] ?? '',
+        'firstName': customerProfile['firstName'] ?? '',
+        'lastName': customerProfile['lastName'] ?? '',
+        'type': type,
+        'status': 'Received',
+        'resolution': null,
+        'resolvedAtUtc': null,
+        'createdAtUtc': now,
+        'updatedAtUtc': now,
+      };
+      privacyRequests.add(request);
+      return jsonResponse(request);
+    }
+    if (method == 'GET' && path == '/api/admin/privacy-requests') {
+      return _paged(privacyRequests, options);
+    }
+    final adminPrivacyMatch = RegExp(r'^/api/admin/privacy-requests/([^/]+)$')
+        .firstMatch(path);
+    if (adminPrivacyMatch != null && method == 'PUT') {
+      final request = _findBy(privacyRequests, adminPrivacyMatch.group(1)!);
+      if (request == null) {
+        return _problem(
+          404,
+          'privacy_request_not_found',
+          'Privacy request was not found.',
+        );
+      }
+      final body = _body(options);
+      request['status'] = body['status'];
+      request['resolution'] = body['resolution'];
+      request['resolvedAtUtc'] = DateTime.now().toUtc().toIso8601String();
+      request['updatedAtUtc'] = DateTime.now().toUtc().toIso8601String();
+      return jsonResponse(request);
     }
     if (method == 'PUT' && path.startsWith('/api/customers/')) {
       final body = _body(options);

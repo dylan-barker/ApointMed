@@ -22,12 +22,12 @@ class AppCard extends StatefulWidget {
 
 class _AppCardState extends State<AppCard> {
   bool _focused = false;
+  bool _hovered = false;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.tokens;
-    final isDark = context.isDarkMode;
     final resolvedPadding = widget.padding ?? EdgeInsets.all(tokens.space16);
     final radius = BorderRadius.circular(tokens.radiusCard);
 
@@ -36,18 +36,12 @@ class _AppCardState extends State<AppCard> {
       borderRadius: radius,
       border: _focused
           ? Border.all(color: theme.colorScheme.primary, width: 2)
-          : isDark
-          ? Border.all(color: theme.colorScheme.outlineVariant)
-          : Border.all(color: Colors.transparent),
-      boxShadow: isDark
-          ? null
-          : [
-              BoxShadow(
-                color: theme.colorScheme.shadow.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+          : _hovered
+          ? Border.all(
+              color: theme.colorScheme.secondary.withValues(alpha: 0.65),
+              width: 1.5,
+            )
+          : Border.all(color: theme.colorScheme.outlineVariant),
     );
 
     if (widget.onTap == null) {
@@ -68,6 +62,11 @@ class _AppCardState extends State<AppCard> {
           onFocusChange: (focused) {
             if (mounted) {
               setState(() => _focused = focused);
+            }
+          },
+          onHover: (hovered) {
+            if (mounted) {
+              setState(() => _hovered = hovered);
             }
           },
           focusColor: Colors.transparent,

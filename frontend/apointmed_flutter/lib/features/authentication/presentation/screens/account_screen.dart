@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_routes.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../app/theme/theme_mode_controller.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -32,13 +35,19 @@ class AccountScreen extends ConsumerWidget {
             AppCard(
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: tokens.space32,
-                    backgroundColor: theme.colorScheme.primaryContainer,
+                  Container(
+                    width: 72,
+                    height: 72,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: AppTheme.pine,
+                      borderRadius: BorderRadius.circular(2),
+                      border: Border.all(color: AppTheme.clay, width: 2),
+                    ),
                     child: Text(
                       user.initials,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.onPrimaryContainer,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: AppTheme.paperOnPine,
                       ),
                     ),
                   ),
@@ -131,6 +140,14 @@ class AccountScreen extends ConsumerWidget {
               ),
             ),
             SizedBox(height: tokens.space24),
+            AppButton(
+              label: 'Privacy and data requests',
+              icon: Icons.privacy_tip_outlined,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => context.push(AppRoutes.privacy),
+              expand: true,
+            ),
+            SizedBox(height: tokens.space12),
             AppButton(
               label: 'Sign out',
               icon: Icons.logout,

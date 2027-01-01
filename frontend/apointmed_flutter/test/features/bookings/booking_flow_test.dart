@@ -71,6 +71,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(viewAppointments);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Dr Nandi Naidoo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dr Nandi Naidoo'));
     await tester.pumpAndSettle();
 
@@ -133,6 +135,8 @@ void main() {
     expect(find.text('Dr Nandi Naidoo'), findsOneWidget);
     expect(find.text('Awaiting confirmation'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Dr Nandi Naidoo'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Dr Nandi Naidoo'));
     await tester.pumpAndSettle();
     expect(find.text('Appointment'), findsOneWidget);

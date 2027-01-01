@@ -1,0 +1,14 @@
+.git
+.github
+.env*
+*.md
+artifacts
+backups
+deploy
+docs
+docker
+frontend
+tests
+**/bin
+**/obj
+**/TestResults

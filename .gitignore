@@ -18,6 +18,7 @@ TestResults/
 *.nupkg
 project.lock.json
 artifacts/
+backups/
 
 # Flutter / Dart
 .dart_tool/

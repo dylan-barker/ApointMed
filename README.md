@@ -1,6 +1,37 @@
 # ApointMed
 
+[![CI](https://github.com/dylan-barker/ApointMed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dylan-barker/ApointMed/actions/workflows/ci.yml)
+
 Doctor appointment booking application. ASP.NET Core 10 API with PostgreSQL 18, and a Flutter app for Android, iOS and desktop web.
+
+This is a personal, public reference project, not a hosted clinic service. Screenshots and tests use seeded demo clinic data. Do not use real patient data with this repository.
+
+## Screenshots
+
+| Patient home | Book an appointment |
+| --- | --- |
+| ![ApointMed patient home with top navigation and pine next-appointment card](docs/screenshots/patient-home.webp) | ![ApointMed doctor selection step with search and doctor cards](docs/screenshots/booking-doctors.webp) |
+| **Appointments** | **Clinic administration** |
+| ![ApointMed month calendar with appointment dots and selected-day cards](docs/screenshots/appointments.webp) | ![ApointMed administrator numbered clinic overview](docs/screenshots/admin-overview.webp) |
+
+More screens, including dark mode and sign-in, are in [`docs/screenshots/`](docs/screenshots/).
+
+## Features
+
+- Patient registration, sign-in, password reset, profile management and privacy requests.
+- Five-step booking flow: doctor, service, date, time, review and request receipt.
+- Upcoming appointments as a month calendar with marked days and selected-day cards.
+- Appointment details, rescheduling, cancellation and status tracking.
+- Doctor schedule with confirm, complete and no-show actions.
+- Administrator workflows for doctors, services, resources, working hours, holidays, blocked periods, booking policy, users, roles, reports and privacy requests.
+- Rotation and replay protection for refresh tokens, role-based authorization, audit logging, rate limiting and security headers.
+- Responsive Flutter layouts for phone, tablet and desktop web, with light and dark themes.
+
+## Stack
+
+- **Backend:** .NET 10, ASP.NET Core minimal APIs, EF Core, PostgreSQL 18, xUnit.
+- **Frontend:** Flutter, Riverpod, GoRouter, Dio, flutter_secure_storage.
+- **Delivery:** Docker, Caddy, GitHub Actions CI, gitleaks, Dependabot.
 
 ## Repository layout
 
@@ -77,6 +108,7 @@ Optional startup configuration:
 | `Smtp:Host` / `Smtp:Port` | `Smtp__Host`, `Smtp__Port` | SMTP server for outbound email (defaults point at local Mailpit: `localhost:1025`) |
 | `Smtp:EnableSsl` / `Smtp:UserName` / `Smtp:Password` | `Smtp__EnableSsl`, `Smtp__UserName`, `Smtp__Password` | Optional SMTP transport security and credentials |
 | `Smtp:FromAddress` / `Smtp:FromName` | `Smtp__FromAddress`, `Smtp__FromName` | Sender identity for outbound email |
+| `Observability:OtlpEndpoint` | `Observability__OtlpEndpoint` | Optional OTLP endpoint for metrics export |
 
 Authentication endpoints live under `/api/auth`: `register`, `login`, `refresh`, `logout`, `forgot-password`,
 `reset-password` and `me`. Refresh tokens are stored hashed, rotate on use, and the whole token family is revoked
@@ -111,6 +143,14 @@ The initial migration creates the `btree_gist` extension, so the database user m
 install extensions (the local `apointmed` superuser from docker-compose is). The schema is documented
 in [`docs/database/erd.md`](docs/database/erd.md).
 
+Privacy endpoints live under `/api/privacy`. A signed-in user can export their
+own data and submit access or deletion requests. The admin queue is under
+`/api/admin/privacy-requests` and requires `privacy.manage`. The app also links
+the privacy notice from registration and account/profile screens, lets patients
+submit requests, and gives administrators with `privacy.manage` a Privacy
+requests screen. Expired refresh tokens and booking idempotency records are
+cleaned by a daily background worker.
+
 ### 4. Run the backend
 
 ```bash
@@ -123,6 +163,7 @@ dotnet run --project backend/ApointMed.Api
 The API listens on <http://localhost:5080>.
 
 - Health check: <http://localhost:5080/health>
+- Readiness check: <http://localhost:5080/health/ready>
 - Swagger UI (Development): <http://localhost:5080/swagger>
 - OpenAPI document (Development): <http://localhost:5080/openapi/v1.json>
 - Sample slice: `GET /api/samples/greeting?name=Thandi`
@@ -150,6 +191,18 @@ On the Android emulator, use `http://10.0.2.2:5080` for the dev `API_BASE_URL`.
 
 ## Documentation
 
+- `deploy/env.example`, `docker-compose.prod.yml` and `backend/ApointMed.Api/Dockerfile` – staging/production topology and TLS proxy
+- `scripts/migrate.sh`, `scripts/migration-sql.sh`, `scripts/backup.sh`, `scripts/restore-rehearsal.sh` – reviewed migrations, backup and restore rehearsal
+- `deploy/observability/` – OTLP collector, Prometheus scrape and alert examples
+- `tests/load/` – k6 slot-search and booking load tests
+- `docs/deployment.md` – deployment, TLS, secrets, backups and restore
+- `docs/operations.md` – health, metrics, alerts, workers and routine checks
+- `docs/support.md` – support triage and escalation
+- `docs/security-review.md` – OWASP API Top 10 review and scan results
+- `docs/privacy/` – POPIA review, retention, data-rights and breach runbooks
+- `docs/api-documentation/README.md` – API conventions and endpoint inventory
+- `docs/acceptance-testing.md`, `docs/release-and-rollback.md`, `docs/launch-readiness.md` – launch gates
+
 - `docs/architecture.md` – repository layout
 - `docs/architecture/` – short decision notes
 - `docs/database/erd.md` – entity relationship diagram and database constraints
@@ -157,3 +210,24 @@ On the Android emulator, use `http://10.0.2.2:5080` for the dev `API_BASE_URL`.
 - `docs/frontend.md` – Flutter requirements
 - `docs/design.md` – design system
 - `docs/implementation-plan.md` – phased delivery plan
+
+## Testing
+
+```bash
+dotnet test
+
+cd frontend/apointmed_flutter
+flutter pub get
+flutter analyze
+flutter test
+```
+
+The GitHub Actions CI workflow also verifies .NET formatting, Flutter formatting, dependency vulnerability checks and a full-history gitleaks scan.
+
+## Security
+
+Report vulnerabilities privately using the repository's GitHub Security Advisories; see [`SECURITY.md`](SECURITY.md). Never commit `.env` files, database passwords, JWT signing keys, SMTP credentials or administrator passwords. The engineering review is in [`docs/security-review.md`](docs/security-review.md).
+
+## License
+
+MIT © 2027 Dylan Barker. See [`LICENSE`](LICENSE).

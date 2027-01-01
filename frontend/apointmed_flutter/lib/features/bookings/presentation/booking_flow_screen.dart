@@ -74,7 +74,26 @@ class BookingFlowScreen extends ConsumerWidget {
                       style: Theme.of(context).textTheme.labelLarge,
                     ),
                     SizedBox(height: tokens.space8),
-                    LinearProgressIndicator(value: flow.step / 5),
+                    Row(
+                      children: [
+                        for (var step = 1; step <= 5; step++)
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.only(
+                                right: step == 5 ? 0 : tokens.space4,
+                              ),
+                              child: Container(
+                                height: 4,
+                                color: step <= flow.step
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Theme.of(context)
+                                          .colorScheme
+                                          .outlineVariant,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
               ),

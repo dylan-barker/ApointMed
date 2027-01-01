@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/app_routes.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/errors/api_exception.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -268,6 +269,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ],
                 );
               },
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: _isSubmitting
+                    ? null
+                    : () => context.push(AppRoutes.privacyNotice),
+                icon: const Icon(Icons.policy_outlined),
+                label: const Text('Read the privacy notice'),
+              ),
             ),
             SizedBox(height: tokens.space24),
             AppButton(

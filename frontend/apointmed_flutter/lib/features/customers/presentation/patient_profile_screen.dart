@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router/app_routes.dart';
 import '../../../app/theme/app_tokens.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../core/widgets/app_button.dart';
@@ -198,6 +200,14 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             label: 'Save changes',
             onPressed: _save,
             isLoading: _saving,
+            expand: true,
+          ),
+          SizedBox(height: tokens.space12),
+          AppButton(
+            label: 'Privacy and data requests',
+            icon: Icons.privacy_tip_outlined,
+            variant: AppButtonVariant.secondary,
+            onPressed: () => context.push(AppRoutes.privacy),
             expand: true,
           ),
         ],

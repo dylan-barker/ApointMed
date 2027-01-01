@@ -14,7 +14,9 @@ String? resolveAuthRedirect({
   if (!auth.hasValue) {
     // Keep a password-reset link that opened the app while the session is
     // still being restored; the screen does not need an account.
-    return path == AppRoutes.splash || path == AppRoutes.resetPassword
+    return path == AppRoutes.splash ||
+            path == AppRoutes.resetPassword ||
+            path == AppRoutes.privacyNotice
         ? null
         : AppRoutes.splash;
   }
@@ -22,7 +24,9 @@ String? resolveAuthRedirect({
   final state = auth.requireValue;
 
   if (state.hasFailure) {
-    return path == AppRoutes.splash || path == AppRoutes.resetPassword
+    return path == AppRoutes.splash ||
+            path == AppRoutes.resetPassword ||
+            path == AppRoutes.privacyNotice
         ? null
         : AppRoutes.splash;
   }
@@ -31,7 +35,8 @@ String? resolveAuthRedirect({
     if (path == AppRoutes.login ||
         path == AppRoutes.register ||
         path == AppRoutes.forgotPassword ||
-        path == AppRoutes.resetPassword) {
+        path == AppRoutes.resetPassword ||
+        path == AppRoutes.privacyNotice) {
       return null;
     }
     return AppRoutes.login;
@@ -46,6 +51,10 @@ String? resolveAuthRedirect({
   final home = AppRoutes.homeForRole(role);
 
   if (path == AppRoutes.resetPassword) {
+    return null;
+  }
+
+  if (path == AppRoutes.privacy || path == AppRoutes.privacyNotice) {
     return null;
   }
 

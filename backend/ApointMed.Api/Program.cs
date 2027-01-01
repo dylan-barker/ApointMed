@@ -70,6 +70,13 @@ using ApointMed.Api.Features.Doctors.Specialties.CreateSpecialty;
 using ApointMed.Api.Features.Doctors.Specialties.ListSpecialties;
 using ApointMed.Api.Features.Doctors.Specialties.UpdateSpecialty;
 using ApointMed.Api.Features.Doctors.UpdateDoctor;
+using ApointMed.Api.Features.Privacy.ExportPersonalData;
+using ApointMed.Api.Features.Privacy.ListMyPrivacyRequests;
+using ApointMed.Api.Features.Privacy.ListPrivacyRequests;
+using ApointMed.Api.Features.Privacy.ResolvePrivacyRequest;
+using ApointMed.Api.Features.Privacy.Retention;
+using ApointMed.Api.Features.Privacy.Shared;
+using ApointMed.Api.Features.Privacy.SubmitPrivacyRequest;
 using ApointMed.Api.Features.Resources.Resources.CreateResource;
 using ApointMed.Api.Features.Resources.Resources.GetResource;
 using ApointMed.Api.Features.Resources.Resources.SearchResources;
@@ -90,13 +97,19 @@ using ApointMed.Api.Infrastructure.Authentication;
 using ApointMed.Api.Infrastructure.Availability;
 using ApointMed.Api.Infrastructure.Bookings;
 using ApointMed.Api.Infrastructure.Notifications;
+using ApointMed.Api.Infrastructure.Observability;
 using ApointMed.Api.Infrastructure.Persistence;
 using ApointMed.Api.Infrastructure.Persistence.Seed;
+using ApointMed.Api.Infrastructure.Privacy;
 using FluentValidation;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.Extensions.Options;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 1024 * 1024);
 
 builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Configuration(context.Configuration)
@@ -111,22 +124,30 @@ builder.Services.Configure<RateLimitingOptions>(builder.Configuration.GetSection
 builder.Services.Configure<AuthRateLimitingOptions>(
     builder.Configuration.GetSection(AuthRateLimitingOptions.SectionName));
 builder.Services.Configure<PrivacyOptions>(builder.Configuration.GetSection(PrivacyOptions.SectionName));
+builder.Services.Configure<HstsOptions>(options =>
+{
+    options.MaxAge = TimeSpan.FromDays(365);
+    options.IncludeSubDomains = true;
+});
 
 builder.Services.AddProblemDetails();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddOpenApi();
-builder.Services.AddHealthChecks();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
 builder.Services.AddEndpoints(typeof(Program).Assembly);
 builder.Services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Scoped);
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddAuthenticationServices(builder.Configuration);
 builder.Services.AddNotifications(builder.Configuration);
+builder.Services.AddObservability(builder.Configuration);
 builder.Services.AddAvailability();
 builder.Services.AddScoped<BookingTransactionRunner>();
 builder.Services.AddScoped<BookingLocks>();
 builder.Services.AddScoped<IBookingReservationService, BookingReservationService>();
 builder.Services.AddScoped<IBookingExpiryService, BookingExpiryService>();
+builder.Services.AddScoped<IDataRetentionService, DataRetentionService>();
 builder.Services.Configure<InitialAdminOptions>(
     builder.Configuration.GetSection(InitialAdminOptions.SectionName));
 
@@ -200,9 +221,15 @@ builder.Services.AddScoped<IRequestHandler<GetBookingPolicyRequest, Result<Booki
 builder.Services.AddScoped<IRequestHandler<UpdateBookingPolicyRequest, Result<BookingPolicyResponse>>, UpdateBookingPolicyHandler>();
 builder.Services.AddScoped<IRequestHandler<GetReportRequest, Result<ReportResponse>>, GetReportHandler>();
 builder.Services.AddScoped<IRequestHandler<GetClinicTimeZoneRequest, Result<ClinicTimeZoneResponse>>, GetClinicTimeZoneHandler>();
+builder.Services.AddScoped<IRequestHandler<ExportPersonalDataRequest, Result<PersonalDataExportResponse>>, ExportPersonalDataHandler>();
+builder.Services.AddScoped<IRequestHandler<SubmitPrivacyRequestRequest, Result<PrivacyRequestResponse>>, SubmitPrivacyRequestHandler>();
+builder.Services.AddScoped<IRequestHandler<ListMyPrivacyRequestsRequest, Result<IReadOnlyList<PrivacyRequestResponse>>>, ListMyPrivacyRequestsHandler>();
+builder.Services.AddScoped<IRequestHandler<ListPrivacyRequestsRequest, Result<PagedResult<AdminPrivacyRequestResponse>>>, ListPrivacyRequestsHandler>();
+builder.Services.AddScoped<IRequestHandler<ResolvePrivacyRequestRequest, Result<AdminPrivacyRequestResponse>>, ResolvePrivacyRequestHandler>();
 if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<ExpirePendingBookingsWorker>();
+    builder.Services.AddHostedService<DataRetentionWorker>();
 }
 
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
@@ -285,11 +312,23 @@ builder.Services.AddRateLimiter(options =>
 
 var app = builder.Build();
 
+if (args.Contains("--migrate", StringComparer.Ordinal))
+{
+    await app.Services.MigrateDatabaseAsync();
+    return;
+}
+
 _ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
 
 app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseSerilogRequestLogging();
+if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("Testing"))
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
 app.UseCors("Frontend");
 app.UseRateLimiter();
 
@@ -306,7 +345,17 @@ if (app.Environment.IsDevelopment())
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapHealthChecks("/health").DisableRateLimiting().AllowAnonymous();
+app.MapHealthChecks("/health", new HealthCheckOptions { Predicate = _ => false })
+    .DisableRateLimiting()
+    .AllowAnonymous();
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false })
+    .DisableRateLimiting()
+    .AllowAnonymous();
+app.MapHealthChecks(
+        "/health/ready",
+        new HealthCheckOptions { Predicate = registration => registration.Tags.Contains("ready") })
+    .DisableRateLimiting()
+    .AllowAnonymous();
 app.MapEndpoints();
 
 if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
