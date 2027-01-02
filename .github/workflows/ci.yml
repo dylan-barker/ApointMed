@@ -16,16 +16,16 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore ApointMed.sln
-      - run: dotnet build ApointMed.sln --configuration Release --no-restore
-      - run: dotnet format ApointMed.sln --verify-no-changes --no-restore
-      - run: dotnet test tests/ApointMed.Tests/ApointMed.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
+      - run: dotnet restore AppointMed.sln
+      - run: dotnet build AppointMed.sln --configuration Release --no-restore
+      - run: dotnet format AppointMed.sln --verify-no-changes --no-restore
+      - run: dotnet test tests/AppointMed.Tests/AppointMed.Tests.csproj --configuration Release --no-build --logger "console;verbosity=normal"
 
   flutter:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend/apointmed_flutter
+        working-directory: frontend/appointmed_flutter
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

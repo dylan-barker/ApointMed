@@ -6,7 +6,7 @@ ENV_FILE="${ENV_FILE:-$ROOT/.env.production}"
 COMPOSE_FILE="${COMPOSE_FILE:-$ROOT/docker-compose.prod.yml}"
 BACKUP_DIR="${BACKUP_DIR:-$ROOT/backups}"
 TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP_FILE="$BACKUP_DIR/apointmed-$TIMESTAMP.dump"
+BACKUP_FILE="$BACKUP_DIR/appointmed-$TIMESTAMP.dump"
 
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "Missing env file: $ENV_FILE" >&2

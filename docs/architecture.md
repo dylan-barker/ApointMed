@@ -1,7 +1,7 @@
 AppointMed/
 │
 ├── frontend/
-│   └── apointmed_flutter/
+│   └── appointmed_flutter/
 │       ├── android/
 │       ├── ios/
 │       ├── web/
@@ -41,7 +41,7 @@ AppointMed/
 │       └── analysis_options.yaml
 │
 ├── backend/
-│   └── ApointMed.Api/
+│   └── AppointMed.Api/
 │       ├── Features/
 │       │   ├── Authentication/
 │       │   │   ├── Login/
@@ -107,14 +107,14 @@ AppointMed/
 │       ├── Program.cs
 │       ├── appsettings.json
 │       ├── appsettings.Development.json
-│       └── ApointMed.Api.csproj
+│       └── AppointMed.Api.csproj
 │
 ├── tests/
-│   └── ApointMed.Tests/
+│   └── AppointMed.Tests/
 │       ├── Unit/
 │       ├── Integration/
 │       ├── Architecture/
-│       └── ApointMed.Tests.csproj
+│       └── AppointMed.Tests.csproj
 │
 ├── docs/
 │   ├── architecture/
@@ -128,4 +128,4 @@ AppointMed/
 ├── docker-compose.yml
 ├── .gitignore
 ├── README.md
-└── ApointMed.sln
+└── AppointMed.sln

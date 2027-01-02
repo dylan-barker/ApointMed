@@ -16,7 +16,7 @@ Organize the application around business features and use cases instead of tradi
 
 Each feature should contain everything required for its particular use case.
 
-Follow the folder structure in architecture.md, which is the single source of truth for project layout (backend/ApointMed.Api and tests/ApointMed.Tests).
+Follow the folder structure in architecture.md, which is the single source of truth for project layout (backend/AppointMed.Api and tests/AppointMed.Tests).
 
 Each vertical slice should contain its own:
 

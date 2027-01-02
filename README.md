@@ -36,9 +36,9 @@ More screens, including dark mode and sign-in, are in [`docs/screenshots/`](docs
 ## Repository layout
 
 ```text
-backend/ApointMed.Api/        ASP.NET Core Web API (vertical slices)
-tests/ApointMed.Tests/        xUnit tests (unit, integration, architecture)
-frontend/apointmed_flutter/   Flutter app (feature-first)
+backend/AppointMed.Api/        ASP.NET Core Web API (vertical slices)
+tests/AppointMed.Tests/        xUnit tests (unit, integration, architecture)
+frontend/appointmed_flutter/   Flutter app (feature-first)
 docs/                         Architecture, API, database and requirements docs
 docker/postgres/              Local PostgreSQL init scripts
 docker-compose.yml            PostgreSQL 18 and Mailpit (local mail catcher)
@@ -80,13 +80,13 @@ The API needs a connection string in `ConnectionStrings:Default`. Set it as an e
 (use the password from `.env`), for example in PowerShell:
 
 ```powershell
-$env:ConnectionStrings__Default = "Host=localhost;Port=5432;Database=apointmed;Username=apointmed;Password=<POSTGRES_PASSWORD>"
+$env:ConnectionStrings__Default = "Host=localhost;Port=5432;Database=appointmed;Username=appointmed;Password=<POSTGRES_PASSWORD>"
 ```
 
 or in bash:
 
 ```bash
-export ConnectionStrings__Default="Host=localhost;Port=5432;Database=apointmed;Username=apointmed;Password=<POSTGRES_PASSWORD>"
+export ConnectionStrings__Default="Host=localhost;Port=5432;Database=appointmed;Username=appointmed;Password=<POSTGRES_PASSWORD>"
 ```
 
 Optional startup configuration:
@@ -99,10 +99,10 @@ Optional startup configuration:
 | `InitialAdmin:Email` / `InitialAdmin:Password` | `InitialAdmin__Email`, `InitialAdmin__Password` | Create the first administrator on startup if the account does not exist |
 | `InitialAdmin:FirstName` / `InitialAdmin:LastName` | `InitialAdmin__FirstName`, `InitialAdmin__LastName` | Optional name for the first administrator |
 | `Jwt:SigningKey` | `Jwt__SigningKey` | HS256 signing key for access tokens, at least 32 characters. Required in Production; Development/Testing fall back to an ephemeral key when unset |
-| `Jwt:Issuer` / `Jwt:Audience` | `Jwt__Issuer`, `Jwt__Audience` | Access token issuer and audience (defaults `ApointMed` / `ApointMed.Client`) |
+| `Jwt:Issuer` / `Jwt:Audience` | `Jwt__Issuer`, `Jwt__Audience` | Access token issuer and audience (defaults `AppointMed` / `AppointMed.Client`) |
 | `Jwt:AccessTokenMinutes` / `Jwt:RefreshTokenDays` | `Jwt__AccessTokenMinutes`, `Jwt__RefreshTokenDays` | Access token lifetime (default 15 minutes) and refresh token lifetime (default 14 days) |
 | `PasswordReset:TokenLifetimeMinutes` | `PasswordReset__TokenLifetimeMinutes` | Password reset token lifetime (default 60 minutes) |
-| `PasswordReset:ResetLink` | `PasswordReset__ResetLink` | Base link used in password reset emails (default `apointmed://reset-password`) |
+| `PasswordReset:ResetLink` | `PasswordReset__ResetLink` | Base link used in password reset emails (default `appointmed://reset-password`) |
 | `AuthRateLimiting:PermitLimit` / `AuthRateLimiting:WindowSeconds` | `AuthRateLimiting__PermitLimit`, `AuthRateLimiting__WindowSeconds` | Per-IP fixed window limit for authentication endpoints (default 10 requests per 60 seconds) |
 | `Privacy:NoticeVersion` | `Privacy__NoticeVersion` | Privacy notice version recorded on registration (default `1.0`) |
 | `Smtp:Host` / `Smtp:Port` | `Smtp__Host`, `Smtp__Port` | SMTP server for outbound email (defaults point at local Mailpit: `localhost:1025`) |
@@ -136,11 +136,11 @@ doctor and service, cancellation and no-show rates, and doctor utilisation, with
 Migrations can also be applied manually:
 
 ```bash
-dotnet ef database update --project backend/ApointMed.Api --startup-project backend/ApointMed.Api
+dotnet ef database update --project backend/AppointMed.Api --startup-project backend/AppointMed.Api
 ```
 
 The initial migration creates the `btree_gist` extension, so the database user must be allowed to
-install extensions (the local `apointmed` superuser from docker-compose is). The schema is documented
+install extensions (the local `appointmed` superuser from docker-compose is). The schema is documented
 in [`docs/database/erd.md`](docs/database/erd.md).
 
 Privacy endpoints live under `/api/privacy`. A signed-in user can export their
@@ -157,7 +157,7 @@ cleaned by a daily background worker.
 dotnet restore
 dotnet build
 dotnet test
-dotnet run --project backend/ApointMed.Api
+dotnet run --project backend/AppointMed.Api
 ```
 
 The API listens on <http://localhost:5080>.
@@ -171,7 +171,7 @@ The API listens on <http://localhost:5080>.
 ### 5. Run the Flutter app
 
 ```bash
-cd frontend/apointmed_flutter
+cd frontend/appointmed_flutter
 flutter pub get
 flutter run --dart-define-from-file=config/dev.json
 ```
@@ -191,7 +191,7 @@ On the Android emulator, use `http://10.0.2.2:5080` for the dev `API_BASE_URL`.
 
 ## Documentation
 
-- `deploy/env.example`, `docker-compose.prod.yml` and `backend/ApointMed.Api/Dockerfile` – staging/production topology and TLS proxy
+- `deploy/env.example`, `docker-compose.prod.yml` and `backend/AppointMed.Api/Dockerfile` – staging/production topology and TLS proxy
 - `scripts/migrate.sh`, `scripts/migration-sql.sh`, `scripts/backup.sh`, `scripts/restore-rehearsal.sh` – reviewed migrations, backup and restore rehearsal
 - `deploy/observability/` – OTLP collector, Prometheus scrape and alert examples
 - `tests/load/` – k6 slot-search and booking load tests
@@ -216,7 +216,7 @@ On the Android emulator, use `http://10.0.2.2:5080` for the dev `API_BASE_URL`.
 ```bash
 dotnet test
 
-cd frontend/apointmed_flutter
+cd frontend/appointmed_flutter
 flutter pub get
 flutter analyze
 flutter test

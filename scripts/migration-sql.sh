@@ -6,8 +6,8 @@ mkdir -p "$ROOT/artifacts"
 
 dotnet ef migrations script \
   --idempotent \
-  --project "$ROOT/backend/ApointMed.Api" \
-  --startup-project "$ROOT/backend/ApointMed.Api" \
+  --project "$ROOT/backend/AppointMed.Api" \
+  --startup-project "$ROOT/backend/AppointMed.Api" \
   --output "$ROOT/artifacts/migrations.sql"
 
 echo "Review $ROOT/artifacts/migrations.sql before deploying."

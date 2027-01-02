@@ -8,13 +8,13 @@ Start PostgreSQL and the API with development seed data, for example:
 
 ```bash
 docker compose up -d postgres
-export ConnectionStrings__Default="Host=localhost;Port=5432;Database=apointmed;Username=apointmed;Password=<POSTGRES_PASSWORD>"
+export ConnectionStrings__Default="Host=localhost;Port=5432;Database=appointmed;Username=appointmed;Password=<POSTGRES_PASSWORD>"
 export Database__MigrateOnStartup=true
 export Database__SeedDevelopmentData=true
 export DevelopmentSeed__DoctorPassword='<DEVELOPMENT_DOCTOR_PASSWORD>'
 export RateLimiting__PermitLimit=100000
 export AuthRateLimiting__PermitLimit=100000
-dotnet run --project backend/ApointMed.Api
+dotnet run --project backend/AppointMed.Api
 ```
 
 The scripts register a small number of temporary patient accounts and discover

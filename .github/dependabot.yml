@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: weekly
   - package-ecosystem: pub
-    directory: /frontend/apointmed_flutter
+    directory: /frontend/appointmed_flutter
     schedule:
       interval: weekly
   - package-ecosystem: docker

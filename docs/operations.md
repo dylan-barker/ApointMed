@@ -14,7 +14,7 @@ elapsed time. It also exports OpenTelemetry metrics when
 
 - ASP.NET Core HTTP server metrics for request count, errors, latency and
   status codes (including `409` conflicts).
-- `apointmed.background_jobs.runs` with `job` and `outcome` labels for
+- `appointmed.background_jobs.runs` with `job` and `outcome` labels for
   `expire_pending_bookings` and `data_retention`.
 
 `deploy/observability/` contains an example OTLP Collector, Prometheus scrape
@@ -57,7 +57,7 @@ tickets or alert annotations.
 
 - `ExpirePendingBookingsWorker` runs every minute and expires unconfirmed
   pending bookings. Success/failure is counted in
-  `apointmed.background_jobs.runs`.
+  `appointmed.background_jobs.runs`.
 - `DataRetentionWorker` runs once at startup and then every 24 hours. It
   deletes expired refresh tokens and expired booking idempotency records and
   records success/failure in the same counter.

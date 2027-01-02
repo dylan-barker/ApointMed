@@ -1,4 +1,4 @@
-name: apointmed
+name: appointmed
 
 services:
   postgres:

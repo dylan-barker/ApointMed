@@ -38,7 +38,7 @@ These have suggested defaults so work is not blocked.
 ## Phase 0: Foundations
 
 1. Create the repository with the layout in architecture.md, plus .gitignore, .editorconfig and README.
-2. Create the solution, ApointMed.Api and ApointMed.Tests. Pin the .NET SDK in global.json and package versions in Directory.Packages.props.
+2. Create the solution, AppointMed.Api and AppointMed.Tests. Pin the .NET SDK in global.json and package versions in Directory.Packages.props.
 3. Add docker-compose with PostgreSQL 18 and a local mail catcher. Keep secrets in an ignored .env file and provide .env.example.
 4. Create the Flutter project with the folder structure and dev, staging and production configuration.
 5. Set up CI: restore, build, format check, analyse and test for both projects.

@@ -14,7 +14,7 @@ export function jsonHeaders(token) {
 
 export function registerPatient() {
   const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  const email = `load-${suffix}@apointmed.test`;
+  const email = `load-${suffix}@appointmed.test`;
   const response = http.post(
     `${BASE_URL}/api/auth/register`,
     JSON.stringify({

@@ -1,4 +1,4 @@
-title = "ApointMed secret scanning"
+title = "AppointMed secret scanning"
 
 [extend]
 useDefault = true
@@ -7,7 +7,7 @@ useDefault = true
 description = "Test fixtures and example configuration contain placeholder credentials."
 paths = [
   '''^tests/''',
-  '''^frontend/apointmed_flutter/test/''',
+  '''^frontend/appointmed_flutter/test/''',
   '''^docs/''',
   '''^\.env\.example$''',
   '''^deploy/env\.example$''',

@@ -32,16 +32,16 @@ build/
 coverage/
 
 # Flutter generated platform files
-frontend/apointmed_flutter/android/.gradle/
-frontend/apointmed_flutter/android/local.properties
-frontend/apointmed_flutter/android/key.properties
-frontend/apointmed_flutter/android/**/GeneratedPluginRegistrant.java
-frontend/apointmed_flutter/ios/Pods/
-frontend/apointmed_flutter/ios/.symlinks/
-frontend/apointmed_flutter/ios/Flutter/ephemeral/
-frontend/apointmed_flutter/ios/Flutter/Generated.xcconfig
-frontend/apointmed_flutter/ios/Flutter/flutter_export_environment.sh
-frontend/apointmed_flutter/web/.dart_tool/
+frontend/appointmed_flutter/android/.gradle/
+frontend/appointmed_flutter/android/local.properties
+frontend/appointmed_flutter/android/key.properties
+frontend/appointmed_flutter/android/**/GeneratedPluginRegistrant.java
+frontend/appointmed_flutter/ios/Pods/
+frontend/appointmed_flutter/ios/.symlinks/
+frontend/appointmed_flutter/ios/Flutter/ephemeral/
+frontend/appointmed_flutter/ios/Flutter/Generated.xcconfig
+frontend/appointmed_flutter/ios/Flutter/flutter_export_environment.sh
+frontend/appointmed_flutter/web/.dart_tool/
 *.jks
 *.keystore
 

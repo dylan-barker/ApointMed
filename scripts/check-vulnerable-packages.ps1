@@ -4,7 +4,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $report = Join-Path $root 'artifacts/vulnerable-packages.json'
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $report) | Out-Null
 
-dotnet list (Join-Path $root 'ApointMed.sln') package --vulnerable --include-transitive --format json |
+dotnet list (Join-Path $root 'AppointMed.sln') package --vulnerable --include-transitive --format json |
     Set-Content -Encoding utf8 $report
 if ($LASTEXITCODE -ne 0) {
     throw "dotnet list package failed with exit code $LASTEXITCODE"

@@ -15,7 +15,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
   exit 1
 fi
 
-RESTORE_DB="apointmed_restore_$(date -u +%Y%m%d%H%M%S)_$RANDOM"
+RESTORE_DB="appointmed_restore_$(date -u +%Y%m%d%H%M%S)_$RANDOM"
 compose() {
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"
 }

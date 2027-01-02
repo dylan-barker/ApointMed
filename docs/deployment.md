@@ -128,7 +128,7 @@ Recorded rehearsal on 2027-01-01 against the local PostgreSQL 18 Docker
 instance after applying the Phase 12 migration:
 
 ```text
-Restore rehearsal succeeded: tables=4 migrations=3 db=apointmed_restore_20270101190131_13266
+Restore rehearsal succeeded: tables=4 migrations=3 db=appointmed_restore_20270101190131_13266
 ```
 
 The rehearsal was against the local development database, not an offsite

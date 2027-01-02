@@ -1,4 +1,4 @@
-name: ${COMPOSE_PROJECT_NAME:-apointmed-production}
+name: ${COMPOSE_PROJECT_NAME:-appointmed-production}
 
 services:
   postgres:
@@ -20,7 +20,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: backend/ApointMed.Api/Dockerfile
+      dockerfile: backend/AppointMed.Api/Dockerfile
     restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -29,8 +29,8 @@ services:
       AllowedHosts: ${API_DOMAIN:?Set API_DOMAIN}
       ConnectionStrings__Default: "Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY}
-      Jwt__Issuer: ${JWT_ISSUER:-ApointMed}
-      Jwt__Audience: ${JWT_AUDIENCE:-ApointMed.Client}
+      Jwt__Issuer: ${JWT_ISSUER:-AppointMed}
+      Jwt__Audience: ${JWT_AUDIENCE:-AppointMed.Client}
       Cors__AllowedOrigins__0: ${FRONTEND_ORIGIN:?Set FRONTEND_ORIGIN}
       Smtp__Host: ${SMTP_HOST:?Set SMTP_HOST}
       Smtp__Port: ${SMTP_PORT:-587}
@@ -39,7 +39,7 @@ services:
       Smtp__Password: ${SMTP_PASSWORD:-}
       Smtp__FromAddress: ${SMTP_FROM_ADDRESS:?Set SMTP_FROM_ADDRESS}
       Smtp__FromName: ${SMTP_FROM_NAME:-AppointMed}
-      PasswordReset__ResetLink: ${PASSWORD_RESET_LINK:-https://app.apointmed.example/reset-password}
+      PasswordReset__ResetLink: ${PASSWORD_RESET_LINK:-https://app.appointmed.example/reset-password}
       Privacy__NoticeVersion: ${PRIVACY_NOTICE_VERSION:-1.0}
       Observability__OtlpEndpoint: ${OTLP_ENDPOINT:-}
       InitialAdmin__Email: ${INITIAL_ADMIN_EMAIL:-}
