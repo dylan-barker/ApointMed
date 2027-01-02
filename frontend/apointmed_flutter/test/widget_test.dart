@@ -15,7 +15,7 @@ void main() {
   testWidgets('app boots to sign in without a session', (tester) async {
     await pumpTestApp(tester, authRepository: FakeAuthRepository());
 
-    expect(find.text('ApointMed'), findsOneWidget);
+    expect(find.text('AppointMed'), findsOneWidget);
     expect(
       find.text('Welcome back. Sign in to manage your appointments.'),
       findsOneWidget,

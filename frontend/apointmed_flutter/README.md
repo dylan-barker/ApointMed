@@ -1,12 +1,12 @@
-# ApointMed Flutter app
+# AppointMed Flutter app
 
-Flutter client for ApointMed. Phase 7 provides the design system foundation,
+Flutter client for AppointMed. Phase 7 provides the design system foundation,
 authentication, secure session storage, role-based routing and responsive shell.
 
 ## Requirements
 
 - Flutter 3.47 or newer (Dart 3.13)
-- A running ApointMed API, by default at `http://localhost:5080`
+- A running AppointMed API, by default at `http://localhost:5080`
 
 ## Setup
 

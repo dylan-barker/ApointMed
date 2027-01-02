@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/widgets/app_brand.dart';
 
@@ -150,17 +149,17 @@ class _EditorialPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final paper = AppTheme.paperOnPine;
+    final scheme = theme.colorScheme;
 
     return ColoredBox(
-      color: AppTheme.pine,
+      color: scheme.primary,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(48, 40, 48, 36),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppBrand(foreground: paper, fontSize: 24),
+              AppBrand(foreground: scheme.onPrimary, fontSize: 24),
               Expanded(
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -169,23 +168,10 @@ class _EditorialPanel extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(width: 36, height: 3, color: AppTheme.clay),
-                        const SizedBox(height: 24),
                         Text(
-                          'A quieter way\nto see a doctor.',
+                          'Book and manage your clinic appointments',
                           style: theme.textTheme.displayLarge?.copyWith(
-                            color: paper,
-                            fontSize: 46,
-                            height: 1.04,
-                            letterSpacing: -1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        Text(
-                          'Appointments, requests and clinic updates, '
-                          'gathered in one calm place.',
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: paper.withValues(alpha: 0.78),
+                            color: scheme.onPrimary,
                           ),
                         ),
                       ],

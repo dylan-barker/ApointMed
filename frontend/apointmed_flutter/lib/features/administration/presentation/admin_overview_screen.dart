@@ -11,6 +11,89 @@ import '../../authentication/presentation/auth_controller.dart';
 class AdminOverviewScreen extends ConsumerWidget {
   const AdminOverviewScreen({super.key});
 
+  static const _groups = [
+    _AdminGroup(
+      title: 'Day to day',
+      links: [
+        _AdminLink(
+          title: 'Bookings',
+          permission: 'bookings.read',
+          route: AppRoutes.adminBookings,
+        ),
+        _AdminLink(
+          title: 'Working hours',
+          permission: 'schedules.manage',
+          route: AppRoutes.adminWorkingHours,
+        ),
+        _AdminLink(
+          title: 'Schedule exceptions',
+          permission: 'schedules.manage',
+          route: AppRoutes.adminScheduleExceptions,
+        ),
+        _AdminLink(
+          title: 'Blocked periods',
+          permission: 'schedules.manage',
+          route: AppRoutes.adminBlockedPeriods,
+        ),
+        _AdminLink(
+          title: 'Holidays',
+          permission: 'holidays.manage',
+          route: AppRoutes.adminHolidays,
+        ),
+      ],
+    ),
+    _AdminGroup(
+      title: 'Clinic setup',
+      links: [
+        _AdminLink(
+          title: 'Doctors',
+          permission: 'doctors.manage',
+          route: AppRoutes.adminDoctors,
+        ),
+        _AdminLink(
+          title: 'Services',
+          permission: 'services.manage',
+          route: AppRoutes.adminServices,
+        ),
+        _AdminLink(
+          title: 'Resources',
+          permission: 'resources.manage',
+          route: AppRoutes.adminResources,
+        ),
+        _AdminLink(
+          title: 'Booking policy',
+          permission: 'booking-policies.manage',
+          route: AppRoutes.adminBookingPolicy,
+        ),
+      ],
+    ),
+    _AdminGroup(
+      title: 'People and records',
+      links: [
+        _AdminLink(
+          title: 'Users',
+          permission: 'users.manage',
+          route: AppRoutes.adminUsers,
+        ),
+        _AdminLink(
+          title: 'Roles & permissions',
+          permission: 'roles.manage',
+          route: AppRoutes.adminRoles,
+        ),
+        _AdminLink(
+          title: 'Privacy requests',
+          permission: 'privacy.manage',
+          route: AppRoutes.adminPrivacyRequests,
+        ),
+        _AdminLink(
+          title: 'Reports',
+          permission: 'reports.read',
+          route: AppRoutes.adminReports,
+        ),
+      ],
+    ),
+  ];
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
@@ -19,92 +102,16 @@ class AdminOverviewScreen extends ConsumerWidget {
     final permissions = user?.permissions.toSet() ?? <String>{};
     bool can(String permission) => permissions.contains(permission);
 
-    final entries =
-        <({String title, String description, String permission, String route})>[
-          (
-            title: 'Doctors',
-            description: 'Add doctors and link their specialties.',
-            permission: 'doctors.manage',
-            route: AppRoutes.adminDoctors,
-          ),
-          (
-            title: 'Services',
-            description: 'Set durations, prices and requirements.',
-            permission: 'services.manage',
-            route: AppRoutes.adminServices,
-          ),
-          (
-            title: 'Resources',
-            description: 'Rooms, equipment and their capacity.',
-            permission: 'resources.manage',
-            route: AppRoutes.adminResources,
-          ),
-          (
-            title: 'Working hours',
-            description: 'Set when each doctor works.',
-            permission: 'schedules.manage',
-            route: AppRoutes.adminWorkingHours,
-          ),
-          (
-            title: 'Bookings',
-            description: 'Review and manage appointments.',
-            permission: 'bookings.read',
-            route: AppRoutes.adminBookings,
-          ),
-          (
-            title: 'Schedule exceptions',
-            description: 'Override a doctor’s hours for one date.',
-            permission: 'schedules.manage',
-            route: AppRoutes.adminScheduleExceptions,
-          ),
-          (
-            title: 'Blocked periods',
-            description: 'Block time off for a doctor.',
-            permission: 'schedules.manage',
-            route: AppRoutes.adminBlockedPeriods,
-          ),
-          (
-            title: 'Holidays',
-            description: 'Close the clinic on a date.',
-            permission: 'holidays.manage',
-            route: AppRoutes.adminHolidays,
-          ),
-          (
-            title: 'Users',
-            description: 'Manage staff and patient accounts.',
-            permission: 'users.manage',
-            route: AppRoutes.adminUsers,
-          ),
-          (
-            title: 'Roles & permissions',
-            description: 'Control what each role can do.',
-            permission: 'roles.manage',
-            route: AppRoutes.adminRoles,
-          ),
-          (
-            title: 'Booking policy',
-            description: 'Set clinic hours, notice and hold rules.',
-            permission: 'booking-policies.manage',
-            route: AppRoutes.adminBookingPolicy,
-          ),
-          (
-            title: 'Reports',
-            description: 'Review bookings, rates and utilisation.',
-            permission: 'reports.read',
-            route: AppRoutes.adminReports,
-          ),
-          (
-            title: 'Privacy requests',
-            description: 'Handle access and deletion requests.',
-            permission: 'privacy.manage',
-            route: AppRoutes.adminPrivacyRequests,
-          ),
-        ];
-
-    final visible = [
-      for (final entry in entries)
-        if (can(entry.permission)) entry,
-    ];
+    final visibleGroups = <_AdminGroup>[];
+    for (final group in _groups) {
+      final links = [
+        for (final link in group.links)
+          if (can(link.permission)) link,
+      ];
+      if (links.isNotEmpty) {
+        visibleGroups.add(_AdminGroup(title: group.title, links: links));
+      }
+    }
 
     return SingleChildScrollView(
       child: AppResponsiveFrame(
@@ -123,22 +130,24 @@ class AdminOverviewScreen extends ConsumerWidget {
             SizedBox(height: tokens.space24),
             LayoutBuilder(
               builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 600 ? 2 : 1;
+                final columns = constraints.maxWidth >= 1024
+                    ? 3
+                    : constraints.maxWidth >= 600
+                    ? 2
+                    : 1;
                 final spacing = tokens.space16;
-                final cardWidth =
+                final panelWidth =
                     (constraints.maxWidth - spacing * (columns - 1)) / columns;
                 return Wrap(
                   spacing: spacing,
                   runSpacing: spacing,
                   children: [
-                    for (var index = 0; index < visible.length; index++)
+                    for (final group in visibleGroups)
                       SizedBox(
-                        width: cardWidth,
-                        child: _AdminMenuCard(
-                          index: index + 1,
-                          title: visible[index].title,
-                          description: visible[index].description,
-                          onTap: () => context.push(visible[index].route),
+                        width: panelWidth,
+                        child: _AdminGroupPanel(
+                          group: group,
+                          onOpen: (route) => context.push(route),
                         ),
                       ),
                   ],
@@ -153,18 +162,30 @@ class AdminOverviewScreen extends ConsumerWidget {
   }
 }
 
-class _AdminMenuCard extends StatelessWidget {
-  const _AdminMenuCard({
-    required this.index,
+class _AdminGroup {
+  const _AdminGroup({required this.title, required this.links});
+
+  final String title;
+  final List<_AdminLink> links;
+}
+
+class _AdminLink {
+  const _AdminLink({
     required this.title,
-    required this.description,
-    required this.onTap,
+    required this.permission,
+    required this.route,
   });
 
-  final int index;
   final String title;
-  final String description;
-  final VoidCallback onTap;
+  final String permission;
+  final String route;
+}
+
+class _AdminGroupPanel extends StatelessWidget {
+  const _AdminGroupPanel({required this.group, required this.onOpen});
+
+  final _AdminGroup group;
+  final ValueChanged<String> onOpen;
 
   @override
   Widget build(BuildContext context) {
@@ -172,40 +193,28 @@ class _AdminMenuCard extends StatelessWidget {
     final tokens = context.tokens;
 
     return AppCard(
-      onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            index.toString().padLeft(2, '0'),
-            style: theme.textTheme.labelMedium?.copyWith(
-              color: theme.colorScheme.secondary.withValues(alpha: 0.85),
-              letterSpacing: 0.8,
+      padding: EdgeInsets.zero,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.all(tokens.space16),
+              child: Text(group.title, style: theme.textTheme.titleLarge),
             ),
-          ),
-          SizedBox(width: tokens.space16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: theme.textTheme.titleLarge),
-                SizedBox(height: tokens.space4),
-                Text(
-                  description,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+            for (final link in group.links) ...[
+              const Divider(height: 1),
+              ListTile(
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: tokens.space16,
                 ),
-              ],
-            ),
-          ),
-          SizedBox(width: tokens.space8),
-          Icon(
-            Icons.arrow_outward,
-            size: tokens.iconMedium,
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ],
+                title: Text(link.title, style: theme.textTheme.titleMedium),
+                onTap: () => onOpen(link.route),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

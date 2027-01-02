@@ -75,7 +75,7 @@ class SplashScreen extends ConsumerWidget {
                       ),
                       SizedBox(width: tokens.space12),
                       Text(
-                        'ApointMed',
+                        'AppointMed',
                         style: theme.textTheme.headlineMedium?.copyWith(
                           color: theme.colorScheme.primary,
                         ),

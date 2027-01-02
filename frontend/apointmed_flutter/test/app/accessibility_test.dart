@@ -86,6 +86,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('patient home with appointments tolerates 200% text scaling', (
+    tester,
+  ) async {
+    _setSurface(tester, const Size(400, 800));
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final backend = FakeClinicBackend();
+    backend.addExternalBooking(
+      date: backend.firstAvailableDate(),
+      time: '09:00',
+      status: 'Pending',
+    );
+    await _pumpPatient(tester, backend);
+
+    expect(find.text('Upcoming appointments'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('slot and date selectors expose screen reader labels', (
     tester,
   ) async {

@@ -81,7 +81,7 @@ Future<void> pumpTestApp(
           settingsStore ?? InMemorySettingsStore(),
         ),
       ],
-      child: const ApointMedApp(),
+      child: const AppointMedApp(),
     ),
   );
   await tester.pump();

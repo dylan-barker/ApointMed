@@ -1,4 +1,4 @@
-# ApointMed Implementation Plan
+# AppointMed Implementation Plan
 
 ASP.NET Core 10, PostgreSQL 18 and Flutter. Based on the updated architecture.md, backend.md and frontend.md, 30 December 2026.
 

@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../app/theme/theme_mode_controller.dart';
 import '../../../../core/widgets/app_button.dart';
@@ -40,14 +39,13 @@ class AccountScreen extends ConsumerWidget {
                     height: 72,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: AppTheme.pine,
-                      borderRadius: BorderRadius.circular(2),
-                      border: Border.all(color: AppTheme.clay, width: 2),
+                      color: theme.colorScheme.primaryContainer,
+                      borderRadius: BorderRadius.circular(tokens.radiusCard),
                     ),
                     child: Text(
                       user.initials,
                       style: theme.textTheme.headlineMedium?.copyWith(
-                        color: AppTheme.paperOnPine,
+                        color: theme.colorScheme.onPrimaryContainer,
                       ),
                     ),
                   ),

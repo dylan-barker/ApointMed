@@ -236,7 +236,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                           child: Padding(
                             padding: EdgeInsets.only(top: tokens.space12),
                             child: Text(
-                              'I consent to ApointMed processing my personal '
+                              'I consent to AppointMed processing my personal '
                               'information as described in the privacy notice.',
                               style: theme.textTheme.bodyMedium,
                             ),

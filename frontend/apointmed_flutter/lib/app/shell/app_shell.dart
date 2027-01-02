@@ -9,7 +9,6 @@ import '../../features/authentication/domain/app_role.dart';
 import '../../features/authentication/presentation/auth_controller.dart';
 import '../../features/authentication/presentation/widgets/sign_out_dialog.dart';
 import '../router/app_routes.dart';
-import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 import '../theme/theme_mode_controller.dart';
 
@@ -108,6 +107,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
+    final theme = Theme.of(context);
     final user = ref.watch(authControllerProvider).value?.user;
 
     if (user == null) {
@@ -180,7 +180,7 @@ class AppShell extends ConsumerWidget {
             leading: Padding(
               padding: EdgeInsets.symmetric(vertical: tokens.space16),
               child: AppBrand(
-                foreground: AppTheme.paperOnPine,
+                foreground: theme.colorScheme.primary,
                 showWordmark: false,
                 fontSize: 22,
               ),
@@ -227,7 +227,7 @@ class _DesktopTopNav extends StatelessWidget {
     final tokens = context.tokens;
 
     return Material(
-      color: theme.scaffoldBackgroundColor,
+      color: theme.colorScheme.surface,
       child: SafeArea(
         bottom: false,
         child: Container(
@@ -291,32 +291,32 @@ class _TopNavLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final tokens = context.tokens;
 
     return Semantics(
       button: true,
       selected: selected,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(tokens.radiusControl),
-        child: Container(
-          constraints: BoxConstraints(minHeight: tokens.minTouchTarget),
-          padding: EdgeInsets.symmetric(horizontal: tokens.space16),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: selected ? AppTheme.clay : Colors.transparent,
-                width: 2,
+      child: SizedBox(
+        height: tokens.minTouchTarget,
+        child: Material(
+          color: selected ? scheme.primaryContainer : Colors.transparent,
+          shape: const StadiumBorder(),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: tokens.space16),
+              child: Center(
+                child: Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: selected
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
               ),
-            ),
-          ),
-          child: Text(
-            label,
-            style: theme.textTheme.labelLarge?.copyWith(
-              color: selected
-                  ? theme.colorScheme.primary
-                  : theme.colorScheme.onSurfaceVariant,
             ),
           ),
         ),

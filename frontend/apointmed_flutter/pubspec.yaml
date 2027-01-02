@@ -1,5 +1,5 @@
 name: apointmed_flutter
-description: "ApointMed doctor appointment booking application."
+description: "AppointMed doctor appointment booking application."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -36,6 +36,3 @@ flutter:
     - family: AtkinsonHyperlegibleNext
       fonts:
         - asset: assets/fonts/AtkinsonHyperlegibleNext-Variable.ttf
-    - family: Fraunces
-      fonts:
-        - asset: assets/fonts/Fraunces-Variable.ttf

@@ -68,7 +68,7 @@ void main() {
     expect(find.byKey(const Key('desktop-top-nav')), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
     expect(find.byType(NavigationBar), findsNothing);
-    expect(find.text('ApointMed'), findsOneWidget);
+    expect(find.text('AppointMed'), findsOneWidget);
     expect(find.text('Clinic overview'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

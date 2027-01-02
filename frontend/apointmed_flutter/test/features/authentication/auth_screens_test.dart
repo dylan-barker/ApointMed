@@ -21,6 +21,12 @@ void main() {
     await pumpTestApp(tester, authRepository: FakeAuthRepository());
 
     expect(find.text('Sign in'), findsWidgets);
+    expect(
+      find.text('Book and manage your clinic appointments'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('A quieter way'), findsNothing);
+    expect(find.textContaining('gathered in one calm place'), findsNothing);
     expect(find.byType(TextField), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });

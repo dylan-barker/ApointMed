@@ -21,7 +21,7 @@ class AppBrandMark extends StatelessWidget {
       child: Text(
         'A',
         style: TextStyle(
-          fontFamily: AppTheme.displayFontFamily,
+          fontFamily: AppTheme.fontFamily,
           fontSize: size * 0.62,
           height: 1,
           fontWeight: FontWeight.w600,
@@ -57,10 +57,10 @@ class AppBrand extends StatelessWidget {
         SizedBox(width: fontSize * 0.55),
         Flexible(
           child: Text(
-            'ApointMed',
+            'AppointMed',
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontFamily: AppTheme.displayFontFamily,
+              fontFamily: AppTheme.fontFamily,
               fontSize: fontSize,
               height: 1.15,
               fontWeight: FontWeight.w600,

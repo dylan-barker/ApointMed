@@ -16,5 +16,5 @@ public sealed class SmtpOptions
 
     public string FromAddress { get; set; } = "no-reply@apointmed.local";
 
-    public string FromName { get; set; } = "ApointMed";
+    public string FromName { get; set; } = "AppointMed";
 }

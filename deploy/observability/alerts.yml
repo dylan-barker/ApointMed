@@ -12,7 +12,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: ApointMed API 5xx error rate above 1%
+          summary: AppointMed API 5xx error rate above 1%
           runbook: docs/operations.md#alerts
 
       - alert: ApointMedApiSlowRequests
@@ -25,7 +25,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: ApointMed API p95 latency above 1 second
+          summary: AppointMed API p95 latency above 1 second
           runbook: docs/operations.md#alerts
 
       - alert: ApointMedBookingConflictSpike
@@ -35,7 +35,7 @@ groups:
         labels:
           severity: warning
         annotations:
-          summary: ApointMed is returning 409 conflicts more than once per second
+          summary: AppointMed is returning 409 conflicts more than once per second
           runbook: docs/operations.md#alerts
 
       - alert: ApointMedBackgroundJobFailures
@@ -44,7 +44,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: ApointMed background job failed
+          summary: AppointMed background job failed
           runbook: docs/operations.md#alerts
 
       - alert: ApointMedMetricsTargetDown
@@ -53,5 +53,5 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: ApointMed metrics collector is unreachable
+          summary: AppointMed metrics collector is unreachable
           runbook: docs/operations.md#alerts

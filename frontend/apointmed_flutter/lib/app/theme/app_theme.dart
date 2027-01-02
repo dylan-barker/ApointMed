@@ -5,34 +5,27 @@ import 'app_tokens.dart';
 /// Builds the light and dark themes defined in docs/design.md.
 abstract final class AppTheme {
   static const String fontFamily = 'AtkinsonHyperlegibleNext';
-  static const String displayFontFamily = 'Fraunces';
 
-  /// Brand greens and clay used by the dark rail and editorial panels. These
-  /// stay fixed across brightness modes so branding never turns pastel.
-  static const Color pine = Color(0xFF17372D);
-  static const Color paperOnPine = Color(0xFFF4EFE2);
-  static const Color clay = Color(0xFFA64B2A);
-
-  static const Color _lightPrimary = Color(0xFF234E3F);
-  static const Color _lightOnPrimary = Color(0xFFFFFDF6);
-  static const Color _lightPrimaryContainer = Color(0xFFDCE8DC);
-  static const Color _lightBackground = Color(0xFFF3EEE2);
-  static const Color _lightSurface = Color(0xFFFCF9F2);
-  static const Color _lightTextPrimary = Color(0xFF1C2722);
-  static const Color _lightTextSecondary = Color(0xFF54615A);
-  static const Color _lightOutline = Color(0xFF7A857C);
-  static const Color _lightDivider = Color(0xFFD9D0BF);
+  static const Color _lightPrimary = Color(0xFF2347E8);
+  static const Color _lightOnPrimary = Color(0xFFFFFFFF);
+  static const Color _lightPrimaryContainer = Color(0xFFE8EDFF);
+  static const Color _lightBackground = Color(0xFFF5F7FB);
+  static const Color _lightSurface = Color(0xFFFFFFFF);
+  static const Color _lightTextPrimary = Color(0xFF0D1526);
+  static const Color _lightTextSecondary = Color(0xFF526078);
+  static const Color _lightOutline = Color(0xFF7B879C);
+  static const Color _lightDivider = Color(0xFFE2E7F0);
   static const Color _lightError = Color(0xFFA5341F);
 
-  static const Color _darkPrimary = Color(0xFFA9CDB5);
-  static const Color _darkOnPrimary = Color(0xFF0D2419);
-  static const Color _darkPrimaryContainer = Color(0xFF274236);
-  static const Color _darkBackground = Color(0xFF101713);
-  static const Color _darkSurface = Color(0xFF17211C);
-  static const Color _darkTextPrimary = Color(0xFFECE7DB);
-  static const Color _darkTextSecondary = Color(0xFFB4BCB2);
-  static const Color _darkOutline = Color(0xFF87948A);
-  static const Color _darkDivider = Color(0xFF324139);
+  static const Color _darkPrimary = Color(0xFF9DB0FF);
+  static const Color _darkOnPrimary = Color(0xFF0B1648);
+  static const Color _darkPrimaryContainer = Color(0xFF24326B);
+  static const Color _darkBackground = Color(0xFF0B1020);
+  static const Color _darkSurface = Color(0xFF141B2E);
+  static const Color _darkTextPrimary = Color(0xFFE8ECF6);
+  static const Color _darkTextSecondary = Color(0xFFA9B4CA);
+  static const Color _darkOutline = Color(0xFF7F8BA3);
+  static const Color _darkDivider = Color(0xFF29334A);
   static const Color _darkError = Color(0xFFF2B4A4);
 
   static ThemeData light() => _build(
@@ -42,13 +35,15 @@ abstract final class AppTheme {
       primary: _lightPrimary,
       onPrimary: _lightOnPrimary,
       primaryContainer: _lightPrimaryContainer,
-      onPrimaryContainer: Color(0xFF163026),
-      secondary: Color(0xFFA64B2A),
-      onSecondary: Color(0xFFFFF7F0),
-      secondaryContainer: Color(0xFFF4DDD1),
-      onSecondaryContainer: Color(0xFF431B0E),
-      tertiary: Color(0xFF6B561C),
-      onTertiary: Color(0xFFFFF9E8),
+      onPrimaryContainer: Color(0xFF0D1F73),
+      secondary: Color(0xFF3F5C99),
+      onSecondary: Color(0xFFFFFFFF),
+      secondaryContainer: Color(0xFFDDE5F7),
+      onSecondaryContainer: Color(0xFF14264D),
+      tertiary: Color(0xFF2F5D6B),
+      onTertiary: Color(0xFFFFFFFF),
+      tertiaryContainer: Color(0xFFD5E8EE),
+      onTertiaryContainer: Color(0xFF0B2B35),
       error: _lightError,
       onError: Color(0xFFFFF8F5),
       errorContainer: Color(0xFFFAE1D8),
@@ -56,14 +51,20 @@ abstract final class AppTheme {
       surface: _lightSurface,
       onSurface: _lightTextPrimary,
       onSurfaceVariant: _lightTextSecondary,
-      surfaceContainerHighest: Color(0xFFECE5D6),
+      surfaceDim: Color(0xFFDDE2EE),
+      surfaceBright: Color(0xFFFFFFFF),
+      surfaceContainerLowest: Color(0xFFFFFFFF),
+      surfaceContainerLow: Color(0xFFF8FAFD),
+      surfaceContainer: Color(0xFFF1F4F9),
+      surfaceContainerHigh: Color(0xFFEBEFF6),
+      surfaceContainerHighest: Color(0xFFE5EAF3),
       outline: _lightOutline,
       outlineVariant: _lightDivider,
       shadow: _lightTextPrimary,
       scrim: Color(0xFF000000),
-      inverseSurface: Color(0xFF24352C),
-      onInverseSurface: Color(0xFFF5F0E4),
-      inversePrimary: Color(0xFFA9CDB5),
+      inverseSurface: Color(0xFF1B2540),
+      onInverseSurface: Color(0xFFE8ECF6),
+      inversePrimary: Color(0xFF9DB0FF),
     ),
     scaffoldBackground: _lightBackground,
     statusColors: AppStatusColors.light,
@@ -76,13 +77,15 @@ abstract final class AppTheme {
       primary: _darkPrimary,
       onPrimary: _darkOnPrimary,
       primaryContainer: _darkPrimaryContainer,
-      onPrimaryContainer: Color(0xFFDCEADF),
-      secondary: Color(0xFFE6A283),
-      onSecondary: Color(0xFF3F1808),
-      secondaryContainer: Color(0xFF5A2D1A),
-      onSecondaryContainer: Color(0xFFFAD9C7),
-      tertiary: Color(0xFFD8C17A),
-      onTertiary: Color(0xFF362A05),
+      onPrimaryContainer: Color(0xFFDFE5FF),
+      secondary: Color(0xFFB4C3F0),
+      onSecondary: Color(0xFF1C2B4D),
+      secondaryContainer: Color(0xFF2B3B60),
+      onSecondaryContainer: Color(0xFFD8E2FF),
+      tertiary: Color(0xFFA8CDD9),
+      onTertiary: Color(0xFF0B2A33),
+      tertiaryContainer: Color(0xFF1F3F4B),
+      onTertiaryContainer: Color(0xFFCDE9F1),
       error: _darkError,
       onError: Color(0xFF5A1808),
       errorContainer: Color(0xFF5B2417),
@@ -90,13 +93,19 @@ abstract final class AppTheme {
       surface: _darkSurface,
       onSurface: _darkTextPrimary,
       onSurfaceVariant: _darkTextSecondary,
-      surfaceContainerHighest: Color(0xFF26322B),
+      surfaceDim: Color(0xFF0B1020),
+      surfaceBright: Color(0xFF1E2740),
+      surfaceContainerLowest: Color(0xFF0E1424),
+      surfaceContainerLow: Color(0xFF141B2E),
+      surfaceContainer: Color(0xFF181F34),
+      surfaceContainerHigh: Color(0xFF1C253C),
+      surfaceContainerHighest: Color(0xFF222C44),
       outline: _darkOutline,
       outlineVariant: _darkDivider,
       shadow: Color(0xFF000000),
       scrim: Color(0xFF000000),
-      inverseSurface: Color(0xFFE7E2D5),
-      onInverseSurface: Color(0xFF1C2722),
+      inverseSurface: Color(0xFFE8ECF6),
+      onInverseSurface: Color(0xFF1B2438),
       inversePrimary: _lightPrimary,
     ),
     scaffoldBackground: _darkBackground,
@@ -132,7 +141,7 @@ abstract final class AppTheme {
       visualDensity: VisualDensity.standard,
       extensions: [tokens, statusColors],
       appBarTheme: AppBarTheme(
-        backgroundColor: scaffoldBackground,
+        backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
         elevation: 0,
         scrolledUnderElevation: 0,
@@ -202,7 +211,7 @@ abstract final class AppTheme {
             borderRadius: BorderRadius.circular(tokens.radiusControl),
           ),
           textStyle: textTheme.labelLarge?.copyWith(letterSpacing: 0.3),
-          foregroundColor: colorScheme.secondary,
+          foregroundColor: colorScheme.primary,
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
@@ -246,6 +255,7 @@ abstract final class AppTheme {
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: colorScheme.surface,
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(tokens.radiusCard),
@@ -255,6 +265,7 @@ abstract final class AppTheme {
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colorScheme.surface,
+        elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
@@ -264,7 +275,7 @@ abstract final class AppTheme {
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: colorScheme.surface,
-        indicatorColor: colorScheme.secondaryContainer,
+        indicatorColor: colorScheme.primaryContainer,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         height: 72,
@@ -272,7 +283,7 @@ abstract final class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return textTheme.labelMedium?.copyWith(
             color: selected
-                ? colorScheme.onSurface
+                ? colorScheme.onPrimaryContainer
                 : colorScheme.onSurfaceVariant,
           );
         }),
@@ -280,27 +291,27 @@ abstract final class AppTheme {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             color: selected
-                ? colorScheme.onSecondaryContainer
+                ? colorScheme.onPrimaryContainer
                 : colorScheme.onSurfaceVariant,
           );
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: pine,
-        indicatorColor: clay,
-        selectedIconTheme: const IconThemeData(color: Color(0xFFFFF7F1)),
-        unselectedIconTheme: IconThemeData(
-          color: paperOnPine.withValues(alpha: 0.62),
-        ),
+        backgroundColor: colorScheme.surface,
+        indicatorColor: colorScheme.primaryContainer,
+        indicatorShape: const StadiumBorder(),
+        selectedIconTheme: IconThemeData(color: colorScheme.onPrimaryContainer),
+        unselectedIconTheme: IconThemeData(color: colorScheme.onSurfaceVariant),
         selectedLabelTextStyle: textTheme.labelLarge?.copyWith(
-          color: paperOnPine,
+          color: colorScheme.onPrimaryContainer,
         ),
         unselectedLabelTextStyle: textTheme.labelLarge?.copyWith(
-          color: paperOnPine.withValues(alpha: 0.62),
+          color: colorScheme.onSurfaceVariant,
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
+        elevation: 0,
         backgroundColor: colorScheme.inverseSurface,
         contentTextStyle: textTheme.bodyMedium?.copyWith(
           color: colorScheme.onInverseSurface,
@@ -326,7 +337,7 @@ abstract final class AppTheme {
       tabBarTheme: TabBarThemeData(
         labelColor: colorScheme.primary,
         unselectedLabelColor: colorScheme.onSurfaceVariant,
-        indicatorColor: clay,
+        indicatorColor: colorScheme.primary,
         indicatorSize: TabBarIndicatorSize.tab,
         dividerColor: colorScheme.outlineVariant,
         labelStyle: textTheme.labelLarge,
@@ -335,7 +346,16 @@ abstract final class AppTheme {
         ),
       ),
       cardColor: colorScheme.surface,
-      focusColor: colorScheme.secondary.withValues(alpha: 0.16),
+      focusColor: colorScheme.primary.withValues(alpha: 0.16),
+      popupMenuTheme: PopupMenuThemeData(
+        color: colorScheme.surface,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusCard),
+          side: BorderSide(color: colorScheme.outlineVariant),
+        ),
+      ),
     );
   }
 
@@ -448,35 +468,6 @@ abstract final class AppTheme {
         )
         .apply(fontFamily: fontFamily);
 
-    return body.copyWith(
-      displayLarge: body.displayLarge?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 72)],
-      ),
-      displayMedium: body.displayMedium?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 60)],
-      ),
-      displaySmall: body.displaySmall?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 48)],
-      ),
-      headlineLarge: body.headlineLarge?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 40)],
-      ),
-      headlineMedium: body.headlineMedium?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 36)],
-      ),
-      headlineSmall: body.headlineSmall?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 28)],
-      ),
-      titleLarge: body.titleLarge?.copyWith(
-        fontFamily: displayFontFamily,
-        fontVariations: const [FontVariation('opsz', 20)],
-      ),
-    );
+    return body;
   }
 }

@@ -1,4 +1,4 @@
-# ApointMed API documentation
+# AppointMed API documentation
 
 The API is an ASP.NET Core 10 minimal API under `/api`. The development
 OpenAPI document is served at `/openapi/v1.json` and Swagger UI at `/swagger`

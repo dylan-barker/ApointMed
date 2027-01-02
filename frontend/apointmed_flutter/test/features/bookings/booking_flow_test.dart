@@ -28,6 +28,8 @@ Future<void> _toReview(WidgetTester tester) async {
   await tester.tap(find.text('Book appointment'));
   await tester.pumpAndSettle();
   expect(find.text('Step 1 of 5'), findsOneWidget);
+  expect(find.textContaining('0825'), findsNothing);
+  expect(find.textContaining('Practice '), findsNothing);
 
   await tester.tap(find.text('Dr Nandi Naidoo'));
   await tester.pumpAndSettle();

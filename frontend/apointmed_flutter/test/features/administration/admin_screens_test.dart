@@ -8,7 +8,23 @@ import '../../support/fake_auth_repository.dart';
 import '../../support/fake_clinic_backend.dart';
 import '../../support/test_app.dart';
 
-Future<void> _pumpAdmin(WidgetTester tester, FakeClinicBackend backend) async {
+Future<void> _pumpAdmin(
+  WidgetTester tester,
+  FakeClinicBackend backend, {
+  Set<String> permissions = const {
+    'users.manage',
+    'roles.manage',
+    'doctors.manage',
+    'services.manage',
+    'resources.manage',
+    'schedules.manage',
+    'holidays.manage',
+    'booking-policies.manage',
+    'bookings.read',
+    'reports.read',
+    'privacy.manage',
+  },
+}) async {
   await pumpTestApp(
     tester,
     authRepository: FakeAuthRepository(
@@ -17,18 +33,7 @@ Future<void> _pumpAdmin(WidgetTester tester, FakeClinicBackend backend) async {
         firstName: 'Ada',
         lastName: 'Admin',
         roles: {AppRole.administrator},
-        permissions: const {
-          'users.manage',
-          'roles.manage',
-          'doctors.manage',
-          'services.manage',
-          'resources.manage',
-          'schedules.manage',
-          'holidays.manage',
-          'booking-policies.manage',
-          'bookings.read',
-          'reports.read',
-        },
+        permissions: permissions,
       ),
     ),
     clinicBackend: backend,
@@ -53,6 +58,33 @@ Finder _sheetButton(String label) => find.descendant(
 );
 
 void main() {
+  testWidgets('admin overview groups links into panels', (tester) async {
+    await _pumpAdmin(tester, FakeClinicBackend());
+
+    expect(find.text('Day to day'), findsOneWidget);
+    expect(find.text('Clinic setup'), findsOneWidget);
+    expect(find.text('People and records'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
+    expect(find.text('Doctors'), findsOneWidget);
+    expect(find.text('Privacy requests'), findsOneWidget);
+    expect(find.text('Review and manage appointments.'), findsNothing);
+    expect(find.text('01'), findsNothing);
+  });
+
+  testWidgets('admin overview hides empty permission groups', (tester) async {
+    await _pumpAdmin(
+      tester,
+      FakeClinicBackend(),
+      permissions: const {'bookings.read'},
+    );
+
+    expect(find.text('Day to day'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
+    expect(find.text('Clinic setup'), findsNothing);
+    expect(find.text('People and records'), findsNothing);
+    expect(find.text('Doctors'), findsNothing);
+  });
+
   testWidgets('admin adds a resource type from the resources screen', (
     tester,
   ) async {

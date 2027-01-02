@@ -5,7 +5,7 @@ advice and does not by itself establish POPIA compliance.
 
 ## Processing overview
 
-ApointMed processes the following categories of personal information:
+AppointMed processes the following categories of personal information:
 
 | Category | Examples | Where it lives |
 | --- | --- | --- |

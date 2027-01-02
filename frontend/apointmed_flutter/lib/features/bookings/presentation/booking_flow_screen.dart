@@ -66,35 +66,37 @@ class BookingFlowScreen extends ConsumerWidget {
                   tokens.space16,
                   0,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Step ${flow.step} of 5',
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    SizedBox(height: tokens.space8),
-                    Row(
-                      children: [
-                        for (var step = 1; step <= 5; step++)
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right: step == 5 ? 0 : tokens.space4,
-                              ),
-                              child: Container(
-                                height: 4,
-                                color: step <= flow.step
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Theme.of(context)
-                                          .colorScheme
-                                          .outlineVariant,
+                child: AppResponsiveFrame(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Step ${flow.step} of 5',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      SizedBox(height: tokens.space8),
+                      Row(
+                        children: [
+                          for (var step = 1; step <= 5; step++)
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: step == 5 ? 0 : tokens.space4,
+                                ),
+                                child: Container(
+                                  height: 4,
+                                  color: step <= flow.step
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Theme.of(context)
+                                            .colorScheme
+                                            .outlineVariant,
+                                ),
                               ),
                             ),
-                          ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             Expanded(child: body),

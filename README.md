@@ -1,6 +1,6 @@
-# ApointMed
+# AppointMed
 
-[![CI](https://github.com/dylan-barker/ApointMed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dylan-barker/ApointMed/actions/workflows/ci.yml)
+[![CI](https://github.com/dylan-barker/AppointMed/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dylan-barker/AppointMed/actions/workflows/ci.yml)
 
 Doctor appointment booking application. ASP.NET Core 10 API with PostgreSQL 18, and a Flutter app for Android, iOS and desktop web.
 
@@ -10,9 +10,9 @@ This is a personal, public reference project, not a hosted clinic service. Scree
 
 | Patient home | Book an appointment |
 | --- | --- |
-| ![ApointMed patient home with top navigation and pine next-appointment card](docs/screenshots/patient-home.webp) | ![ApointMed doctor selection step with search and doctor cards](docs/screenshots/booking-doctors.webp) |
+| ![AppointMed patient home with top navigation and a grouped upcoming-appointments panel](docs/screenshots/patient-home.webp) | ![AppointMed doctor selection step with search and doctor cards](docs/screenshots/booking-doctors.webp) |
 | **Appointments** | **Clinic administration** |
-| ![ApointMed month calendar with appointment dots and selected-day cards](docs/screenshots/appointments.webp) | ![ApointMed administrator numbered clinic overview](docs/screenshots/admin-overview.webp) |
+| ![AppointMed month calendar with appointment dots and selected-day cards](docs/screenshots/appointments.webp) | ![AppointMed administrator clinic overview grouped into permission-filtered panels](docs/screenshots/admin-overview.webp) |
 
 More screens, including dark mode and sign-in, are in [`docs/screenshots/`](docs/screenshots/).
 

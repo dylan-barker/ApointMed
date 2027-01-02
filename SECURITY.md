@@ -4,7 +4,7 @@
 
 Please report suspected vulnerabilities privately through GitHub Security
 Advisories for this repository: use **Security → Report a vulnerability** on
-<https://github.com/dylan-barker/ApointMed>.
+<https://github.com/dylan-barker/AppointMed>.
 
 Do not open a public issue for an exploitable bug, exposed secret or anything
 that could contain patient data. Include the affected commit or version, a

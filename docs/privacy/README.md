@@ -1,6 +1,6 @@
 # Privacy documentation
 
-This directory contains the operational privacy documents for ApointMed. They
+This directory contains the operational privacy documents for AppointMed. They
 are drafts for review by qualified South African legal counsel before launch.
 
 - `popia-review.md` – POPIA gap assessment and launch conditions.

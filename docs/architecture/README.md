@@ -1,6 +1,6 @@
 # Architecture decisions
 
-Short notes recording the decisions ApointMed is built on. Update a note in place when a decision changes, and add a new note for new decisions.
+Short notes recording the decisions AppointMed is built on. Update a note in place when a decision changes, and add a new note for new decisions.
 
 | Note | Decision |
 | --- | --- |

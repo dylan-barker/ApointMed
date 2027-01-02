@@ -1,6 +1,6 @@
 # Security review
 
-**Scope:** ApointMed API, Flutter clients, deployment artifacts and repository
+**Scope:** AppointMed API, Flutter clients, deployment artifacts and repository
 secrets. **Date:** 2027-01-01. The review maps the implementation to the OWASP
 API Security Top 10 (2023). It is an engineering review, not a penetration
 test or legal opinion.

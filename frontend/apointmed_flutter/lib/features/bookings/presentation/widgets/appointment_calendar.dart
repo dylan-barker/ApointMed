@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/utils/clinic_time.dart';
 import '../../../../core/widgets/app_card.dart';
@@ -174,6 +173,7 @@ class _CalendarDayState extends State<_CalendarDay> {
     final tokens = context.tokens;
     final scheme = theme.colorScheme;
     final foreground = widget.selected ? scheme.onPrimary : scheme.onSurface;
+    final marker = widget.selected ? scheme.onPrimary : scheme.primary;
     final countLabel = widget.count == 0
         ? 'no appointments'
         : '${widget.count} ${widget.count == 1 ? 'appointment' : 'appointments'}';
@@ -193,9 +193,9 @@ class _CalendarDayState extends State<_CalendarDay> {
             color: widget.selected ? scheme.primary : Colors.transparent,
             borderRadius: BorderRadius.circular(tokens.radiusControl),
             border: _focused
-                ? Border.all(color: AppTheme.clay, width: 2)
+                ? Border.all(color: marker, width: 2)
                 : widget.isToday
-                ? Border.all(color: AppTheme.clay, width: 1.5)
+                ? Border.all(color: marker, width: 1.5)
                 : null,
           ),
           child: InkWell(
@@ -224,9 +224,7 @@ class _CalendarDayState extends State<_CalendarDay> {
                       width: 4,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: widget.selected
-                            ? scheme.onPrimary
-                            : AppTheme.clay,
+                        color: marker,
                         shape: BoxShape.circle,
                       ),
                     ),

@@ -1063,7 +1063,8 @@ class FakeClinicBackend {
           timeZoneId,
         ),
       );
-      if (_slotsForDate('doc-1', 'svc-1', date).isNotEmpty) {
+      // Tests seed 09:00 and 10:30 on this date, so choose the first full day.
+      if (_slotsForDate('doc-1', 'svc-1', date).length == 4) {
         return date;
       }
     }

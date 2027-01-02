@@ -3,7 +3,7 @@
 The production topology is:
 
 ```text
-Internet -> Caddy (TLS, 80/443) -> ApointMed API (internal :8080) -> PostgreSQL 18
+Internet -> Caddy (TLS, 80/443) -> AppointMed API (internal :8080) -> PostgreSQL 18
 ```
 
 `docker-compose.prod.yml` contains PostgreSQL, the API and Caddy. PostgreSQL

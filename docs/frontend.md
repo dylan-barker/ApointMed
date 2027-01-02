@@ -1,8 +1,8 @@
-Project: ApointMed – Doctor Appointment Booking Application (Flutter)
+Project: AppointMed – Doctor Appointment Booking Application (Flutter)
 
 Act as a Senior Flutter Architect and Senior Flutter Developer.
 
-I want you to build a professional, production-ready doctor appointment booking application called ApointMed.
+I want you to build a professional, production-ready doctor appointment booking application called AppointMed.
 
 The frontend must be developed using Flutter and Dart, following a Feature-First (Feature-Based) Architecture.
 
@@ -119,7 +119,7 @@ Doctor.
 Administrator.
 B. Booking management
 
-This is the core feature of ApointMed.
+This is the core feature of AppointMed.
 
 Implement:
 
@@ -352,4 +352,4 @@ Generate complete, working code rather than pseudocode.
 
 Final objective
 
-Build ApointMed as a professional, scalable Flutter healthcare appointment booking application that integrates cleanly with an ASP.NET Core backend.
+Build AppointMed as a professional, scalable Flutter healthcare appointment booking application that integrates cleanly with an ASP.NET Core backend.

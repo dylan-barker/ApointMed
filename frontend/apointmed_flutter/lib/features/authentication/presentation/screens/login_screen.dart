@@ -99,7 +99,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       title: 'Sign in',
       subtitle: 'Welcome back. Sign in to manage your appointments.',
       footer: AuthFooterLink(
-        prompt: 'New to ApointMed?',
+        prompt: 'New to AppointMed?',
         actionLabel: 'Create account',
         onPressed: _isSubmitting ? null : () => context.go('/register'),
       ),

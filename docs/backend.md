@@ -1,8 +1,8 @@
-Project: ApointMed – Doctor Appointment Booking API (ASP.NET Core)
+Project: AppointMed – Doctor Appointment Booking API (ASP.NET Core)
 
 Act as a Senior .NET Software Architect and Senior ASP.NET Core Backend Developer.
 
-I want you to build a professional, production-ready backend API for ApointMed, a doctor appointment booking application.
+I want you to build a professional, production-ready backend API for AppointMed, a doctor appointment booking application.
 
 The backend must be developed using ASP.NET Core Web API, Vertical Slice Architecture, Entity Framework Core, and PostgreSQL.
 
@@ -55,7 +55,7 @@ Use dependency injection and the built-in ASP.NET Core hosting model.
 3. Core business features
 A. Booking management
 
-This is the heart of ApointMed.
+This is the heart of AppointMed.
 
 Implement the following use cases:
 
@@ -517,6 +517,6 @@ Do not generate pseudocode when working code is expected.
 
 Final objective
 
-Build ApointMed as a secure, reliable, production-ready ASP.NET Core doctor appointment booking API using Vertical Slice Architecture, Entity Framework Core, and PostgreSQL.
+Build AppointMed as a secure, reliable, production-ready ASP.NET Core doctor appointment booking API using Vertical Slice Architecture, Entity Framework Core, and PostgreSQL.
 
-The backend must be the single source of truth for booking availability and must guarantee concurrency-safe booking operations.
+The backend must be the single source of truth for booking availability and must guarantee concurrency-safe booking operations.

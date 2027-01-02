@@ -24,7 +24,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('ApointMed Privacy Notice'), findsOneWidget);
+    expect(find.textContaining('AppointMed Privacy Notice'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

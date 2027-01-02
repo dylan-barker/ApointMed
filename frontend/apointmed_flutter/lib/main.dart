@@ -17,7 +17,7 @@ void main() {
         appConfigProvider.overrideWithValue(config),
         deepLinkServiceProvider.overrideWithValue(AppLinksDeepLinkService()),
       ],
-      child: const ApointMedApp(),
+      child: const AppointMedApp(),
     ),
   );
 }

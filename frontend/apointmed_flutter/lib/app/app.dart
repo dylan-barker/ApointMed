@@ -9,14 +9,14 @@ import 'router/deep_link_mapper.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_mode_controller.dart';
 
-class ApointMedApp extends ConsumerStatefulWidget {
-  const ApointMedApp({super.key});
+class AppointMedApp extends ConsumerStatefulWidget {
+  const AppointMedApp({super.key});
 
   @override
-  ConsumerState<ApointMedApp> createState() => _ApointMedAppState();
+  ConsumerState<AppointMedApp> createState() => _AppointMedAppState();
 }
 
-class _ApointMedAppState extends ConsumerState<ApointMedApp> {
+class _AppointMedAppState extends ConsumerState<AppointMedApp> {
   StreamSubscription<Uri>? _linkSubscription;
 
   @override
@@ -61,7 +61,7 @@ class _ApointMedAppState extends ConsumerState<ApointMedApp> {
     final themeMode = ref.watch(themeModeProvider);
 
     return MaterialApp.router(
-      title: 'ApointMed',
+      title: 'AppointMed',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

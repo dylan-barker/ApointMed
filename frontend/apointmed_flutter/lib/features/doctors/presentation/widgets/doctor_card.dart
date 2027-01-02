@@ -63,18 +63,6 @@ class DoctorCard extends StatelessWidget {
                     style: theme.textTheme.bodySmall,
                   ),
                 ],
-                if (doctor.phoneNumber != null ||
-                    doctor.practiceNumber != null) ...[
-                  SizedBox(height: tokens.space8),
-                  Text(
-                    [
-                      if (doctor.phoneNumber != null) doctor.phoneNumber!,
-                      if (doctor.practiceNumber != null)
-                        'Practice ${doctor.practiceNumber}',
-                    ].join(' · '),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ],
               ],
             ),
           ),

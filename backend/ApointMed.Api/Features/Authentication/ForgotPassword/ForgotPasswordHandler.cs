@@ -40,7 +40,7 @@ public sealed class ForgotPasswordHandler : IRequestHandler<ForgotPasswordReques
 
         var message = new EmailMessage(
             user.Email ?? request.Email.Trim(),
-            "Reset your ApointMed password",
+            "Reset your AppointMed password",
             $"Use this link to reset your password: {link}\n\n" +
             $"The link expires in {_options.TokenLifetimeMinutes} minutes. If you did not request a password reset, you can ignore this email.",
             $"<p>Use this link to reset your password: <a href=\"{link}\">Reset password</a></p>" +

@@ -118,7 +118,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     if (!_hasValidLink) {
       return AuthScaffold(
         title: 'Reset password',
-        subtitle: 'Set a new password for your ApointMed account.',
+        subtitle: 'Set a new password for your AppointMed account.',
         onBack: () => context.go('/login'),
         child: AuthResultView(
           icon: Icons.link_off_outlined,

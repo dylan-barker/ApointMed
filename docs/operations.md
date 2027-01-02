@@ -28,9 +28,9 @@ receiver.
 
 `deploy/observability/alerts.yml` defines:
 
-- ApointMed API 5xx error rate above 1% for 5 minutes.
-- ApointMed API p95 request latency above 1 second for 10 minutes.
-- ApointMed 409 conflict rate above one per second for 10 minutes.
+- AppointMed API 5xx error rate above 1% for 5 minutes.
+- AppointMed API p95 request latency above 1 second for 10 minutes.
+- AppointMed 409 conflict rate above one per second for 10 minutes.
 - Any failed background-job run in 15 minutes.
 - The metrics collector target being down for 5 minutes.
 

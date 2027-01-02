@@ -1,4 +1,4 @@
-ApointMed/
+AppointMed/
 │
 ├── frontend/
 │   └── apointmed_flutter/
@@ -128,4 +128,4 @@ ApointMed/
 ├── docker-compose.yml
 ├── .gitignore
 ├── README.md
-└── ApointMed.sln
+└── ApointMed.sln

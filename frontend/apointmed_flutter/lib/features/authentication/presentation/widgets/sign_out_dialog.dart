@@ -8,7 +8,7 @@ Future<bool> confirmSignOut(BuildContext context) async {
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: const Text('Sign out?'),
-      content: const Text('You will need to sign in again to use ApointMed.'),
+      content: const Text('You will need to sign in again to use AppointMed.'),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
